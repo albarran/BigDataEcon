@@ -1830,19 +1830,21 @@ display:block!important;
 <p><strong>Aplicación: Segmentación de Clientes</strong></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a aria-label="1"></a><span class="co"># Calcular valor del cliente</span></span>
-<span id="cb23-2"><a aria-label="2"></a>valor_cliente <span class="ot">&lt;-</span> ventas <span class="sc">|&gt;</span></span>
-<span id="cb23-3"><a aria-label="3"></a>  <span class="fu">group_by</span>(id_cliente) <span class="sc">|&gt;</span></span>
-<span id="cb23-4"><a aria-label="4"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb23-5"><a aria-label="5"></a>    <span class="at">num_compras_cliente =</span> <span class="fu">n</span>(),</span>
-<span id="cb23-6"><a aria-label="6"></a>    <span class="at">gasto_total_cliente =</span> <span class="fu">sum</span>(total),</span>
-<span id="cb23-7"><a aria-label="7"></a>    <span class="at">ticket_promedio =</span> <span class="fu">mean</span>(total),</span>
-<span id="cb23-8"><a aria-label="8"></a>    </span>
-<span id="cb23-9"><a aria-label="9"></a>    <span class="co"># Clasificación RFM simplificada</span></span>
-<span id="cb23-10"><a aria-label="10"></a>    <span class="at">recencia_dias =</span> <span class="fu">as.numeric</span>(<span class="fu">max</span>(fecha) <span class="sc">-</span> <span class="fu">min</span>(fecha)),</span>
-<span id="cb23-11"><a aria-label="11"></a>    <span class="at">frecuencia =</span> <span class="fu">n</span>(),</span>
-<span id="cb23-12"><a aria-label="12"></a>    <span class="at">monetario =</span> <span class="fu">sum</span>(total)</span>
-<span id="cb23-13"><a aria-label="13"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb23-14"><a aria-label="14"></a>  <span class="fu">ungroup</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb23-2"><a aria-label="2"></a>fecha_ref <span class="ot">&lt;-</span> <span class="fu">max</span>(ventas<span class="sc">$</span>fecha)   <span class="co"># último día con datos</span></span>
+<span id="cb23-3"><a aria-label="3"></a></span>
+<span id="cb23-4"><a aria-label="4"></a>valor_cliente <span class="ot">&lt;-</span> ventas <span class="sc">|&gt;</span></span>
+<span id="cb23-5"><a aria-label="5"></a>  <span class="fu">group_by</span>(id_cliente) <span class="sc">|&gt;</span></span>
+<span id="cb23-6"><a aria-label="6"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb23-7"><a aria-label="7"></a>    <span class="at">num_compras_cliente =</span> <span class="fu">n</span>(),</span>
+<span id="cb23-8"><a aria-label="8"></a>    <span class="at">gasto_total_cliente =</span> <span class="fu">sum</span>(total),</span>
+<span id="cb23-9"><a aria-label="9"></a>    <span class="at">ticket_promedio =</span> <span class="fu">mean</span>(total),</span>
+<span id="cb23-10"><a aria-label="10"></a>    </span>
+<span id="cb23-11"><a aria-label="11"></a>    <span class="co"># Clasificación RFM simplificada</span></span>
+<span id="cb23-12"><a aria-label="12"></a>    <span class="at">recencia_dias =</span> <span class="fu">as.numeric</span>(fecha_ref <span class="sc">-</span> <span class="fu">max</span>(fecha)),   <span class="co"># días desde su última compra</span></span>
+<span id="cb23-13"><a aria-label="13"></a>    <span class="at">frecuencia =</span> <span class="fu">n</span>(),</span>
+<span id="cb23-14"><a aria-label="14"></a>    <span class="at">monetario =</span> <span class="fu">sum</span>(total)</span>
+<span id="cb23-15"><a aria-label="15"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb23-16"><a aria-label="16"></a>  <span class="fu">ungroup</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>Problema:</strong> Análisis de ventas navideñas en Madrid</p>
 <div class="cell">
