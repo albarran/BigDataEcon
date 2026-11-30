@@ -139,6 +139,24 @@
       "Maintainer": "Kirill Müller <kirill@cynkra.com>",
       "Repository": "CRAN"
     },
+    "discrim": {
+      "Package": "discrim",
+      "Version": "1.2.0",
+      "Source": "Repository",
+      "Depends": [
+        "parsnip (>= 0.2.0)",
+        "R (>= 4.1)"
+      ],
+      "Imports": [
+        "dials (>= 1.4.5)",
+        "rlang",
+        "stats",
+        "tibble",
+        "withr"
+      ],
+      "NeedsCompilation": "no",
+      "Repository": "CRAN"
+    },
     "DT": {
       "Package": "DT",
       "Version": "0.34.0",
@@ -526,6 +544,22 @@
       "Maintainer": "Frank E Harrell Jr <fh@fharrell.com>",
       "Repository": "CRAN"
     },
+    "kernlab": {
+      "Package": "kernlab",
+      "Version": "0.9-33",
+      "Source": "Repository",
+      "Depends": [
+        "R (>= 2.10)"
+      ],
+      "Imports": [
+        "methods",
+        "stats",
+        "grDevices",
+        "graphics"
+      ],
+      "NeedsCompilation": "yes",
+      "Repository": "CRAN"
+    },
     "KernSmooth": {
       "Package": "KernSmooth",
       "Version": "2.23-27",
@@ -662,6 +696,13 @@
       "NeedsCompilation": "no",
       "Author": "Douglas Bates [aut] (<https://orcid.org/0000-0001-8316-9503>), Martin Maechler [aut, cre] (<https://orcid.org/0000-0002-8685-9910>)",
       "Maintainer": "Martin Maechler <mmaechler+Matrix@gmail.com>",
+      "Repository": "CRAN"
+    },
+    "naivebayes": {
+      "Package": "naivebayes",
+      "Version": "1.0.0",
+      "Source": "Repository",
+      "NeedsCompilation": "no",
       "Repository": "CRAN"
     },
     "R.methodsS3": {
@@ -2772,14 +2813,8 @@
     },
     "dials": {
       "Package": "dials",
-      "Version": "1.4.4",
+      "Version": "1.4.5",
       "Source": "Repository",
-      "Title": "Tools for Creating Tuning Parameter Values",
-      "Authors@R": "c( person(\"Max\", \"Kuhn\", , \"max@posit.co\", role = \"aut\"), person(\"Hannah\", \"Frick\", , \"hannah@posit.co\", role = c(\"aut\", \"cre\")), person(\"Posit Software, PBC\", role = c(\"cph\", \"fnd\"), comment = c(ROR = \"03wc8by49\")) )",
-      "Description": "Many models contain tuning parameters (i.e. parameters that cannot be directly estimated from the data). These tools can be used to define objects for creating, simulating, or validating values for such parameters.",
-      "License": "MIT + file LICENSE",
-      "URL": "https://dials.tidymodels.org, https://github.com/tidymodels/dials",
-      "BugReports": "https://github.com/tidymodels/dials/issues",
       "Depends": [
         "R (>= 4.1)",
         "scales (>= 1.3.0)"
@@ -2796,30 +2831,13 @@
         "rlang (>= 1.1.0)",
         "sfd",
         "tibble",
+        "tidyr",
+        "tidyselect",
         "utils",
         "vctrs (>= 0.3.8)",
         "withr"
       ],
-      "Suggests": [
-        "covr",
-        "ggplot2",
-        "kernlab",
-        "knitr",
-        "rmarkdown",
-        "rpart",
-        "testthat (>= 3.1.9)",
-        "xml2"
-      ],
-      "VignetteBuilder": "knitr",
-      "ByteCompile": "true",
-      "Config/Needs/website": "tidyverse/tidytemplate",
-      "Config/testthat/edition": "3",
-      "Config/usethis/last-upkeep": "2025-04-23",
-      "Encoding": "UTF-8",
-      "Config/roxygen2/version": "8.0.0",
       "NeedsCompilation": "no",
-      "Author": "Max Kuhn [aut], Hannah Frick [aut, cre], Posit Software, PBC [cph, fnd] (ROR: <https://ror.org/03wc8by49>)",
-      "Maintainer": "Hannah Frick <hannah@posit.co>",
       "Repository": "CRAN"
     },
     "digest": {

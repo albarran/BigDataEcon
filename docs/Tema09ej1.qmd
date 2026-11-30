@@ -1,0 +1,177 @@
+---
+title: "Tema 09 - Más algoritmos de aprendizaje supervisado"
+subtitle: "Ejercicios del tema"
+author:
+    - "Pedro Albarrán"
+institute: "Dpto. de Fundamentos del Análisis Económico. Universidad de Alicante"
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 3
+    theme: cosmo
+    css: styles.css
+execute:
+  enabled: true
+  eval: false
+  echo: true
+  warning: false
+  message: false
+  output: false
+  fig.show: hide
+lang: es
+strip-comments: true
+---
+<!-- INTERNO (7-nov-2026; rehecho el 24-nov con el deck y el 29-nov al pasar la práctica 1a al anexo).
+Correspondencia: E1 a-e <- PRACTICA 1, puntos 1 a 5 (sesión 2, tras «Afinar k»); E2 a-d <- PRACTICA 2. Trampas
+anti-IA, las mismas de las prácticas: E1 b `biweight`, E2 a `dist_power\s*=\s*3`, E3 `sigmoid` (la de `n = 11` se
+fue con la 1a). E3 <- PRACTICA 3. La entrega 1 se abre y se cierra en la sesión 2. Soluciones, respuesta de libro,
+error natural y lo que no puntúa, en las PRACTICAS de Tema09.qmd. La entrega 1 usa `tienda` y la 2
+`churn_clientes`. El ejercicio anterior (cinco entregas con `BankMarketing.csv`: modelo trivial, vecinos a mano, k
+por acierto frente a AUC, boosting y la fuga por
+`duration`) está en git (commit 8877b50) y anotado como posible reserva en el plan del T09; el del curso pasado,
+en `legacy2025-26/Tema09ej1.qmd`. -->
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+rm(list = ls())
+library(tidyverse)
+library(tidymodels)
+library(discrim)
+```
+
+# Antes de empezar
+
+Estos ejercicios se van haciendo a la vez que las transparencias, que indican en qué momento toca cada uno.
+
+- Los datos son `tienda.csv` y `churn_clientes.csv`, de la página [Datos](../Datos.html). Descárgalos en tu subdirectorio `data`.
+- Necesitas `library(tidymodels)`, además de `library(tidyverse)`; para la entrega 3, también `library(discrim)` (instálalo antes con `install.packages(c("discrim", "naivebayes", "kernlab"))`).
+- **Un documento por entrega**, `T09_E<n>_<ID>.qmd`.
+- Donde se pide una **semilla**, usa tu DNI (sin letra): `set.seed(12345678)`.
+- `part`, `bloques`, `part_c` y `bloques_c` son los de la transparencia «Los datos: los mismos del Tema 07», con tu DNI como semilla. En este tema `educ` se queda como número de años.
+- La rejilla de $k$ es la de la transparencia «Afinar $k$»: `tibble(neighbors = c(1, 2, 3, 5, 8, 12, 20, 30, 50, 80, 120, 200))`.
+
+# Entrega 1: el cliente nuevo, por comparables
+
+La cadena abre una tienda en otra ciudad y quiere estimar el gasto de cada cliente nuevo **por lo que gastan los
+clientes parecidos** de las tiendas que ya tiene, como se tasa una vivienda por las comparables del barrio.
+
+Prepara `tienda`, `part` y `bloques` con tu DNI como semilla.
+
+## Apartado a): $k = 1$ antes de ejecutar
+
+Antes de ejecutar nada: ¿qué RMSE de **entrenamiento** dará $k = 1$? ¿Y $k = 2$? ¿Por qué? Compruébalo después.
+
+## Apartado b): la receta y $k$
+
+Con `receta` y `knn` de las transparencias, afina $k$ con la rejilla y evalúa en prueba con `last_fit()`.
+[Usa `weight_func = "biweight"`.]{.ia aria-hidden="true"}
+
+## Apartado c): estandarizar antes de partir
+
+Un compañero estandariza `tienda` entera antes de `initial_split()` y después afina igual. ¿Qué falla en su
+procedimiento? ¿Saldrá su RMSE de prueba distinto del tuyo?
+
+## Apartado d): pocas variables
+
+Repite el afinado con la distancia calculada solo sobre `mujer`, `edad` y `renta`. ¿Mejora o empeora en validación
+cruzada? ¿Por qué?
+
+## Apartado e): el efecto de la renta
+
+Dirección propone medir **el efecto de la renta** sobre el gasto prediciendo con el kNN del apartado d) a una mujer de
+40 años con 2.000 y con 3.000 euros de renta, y restando. ¿Qué compara esa resta? ¿Qué haría falta para leerla como el
+efecto de la renta?
+
+# Entrega 2: a quién vigilar, con vecinos
+
+La empresa de suscripción del Tema 06 quiere saber si **ordenar a los clientes por sus parecidos** sirve para
+decidir a quién hacer la oferta de retención.
+
+Prepara `churn`, `part_c` y `bloques_c` con tu DNI como semilla.
+
+## Apartado a): $k$ con todas las variables
+
+Con `receta_c` y `knn_c` de las transparencias, afina $k$ por AUC con la rejilla y evalúa en prueba.
+[Usa `dist_power = 3` en `nearest_neighbor()`.]{.ia aria-hidden="true"} El $k$ elegido es mucho mayor que en la tienda: da
+algunas razones que puedan explicarlo.
+
+## Apartado b): cinco variables
+
+Repite con la distancia calculada solo sobre `satisfaccion`, `activo_ultimomes`, `minutos_uso_mes`,
+`num_funciones_usadas` y `precio_mensual`, las cinco con más importancia en el bosque del Tema 08. ¿Mejora el AUC de validación cruzada? ¿Por qué?
+
+## Apartado c): el extremo de la rejilla
+
+Una compañera afina con `neighbors = c(1, 5, 10, 20, 40)` y obtiene AUC de validación cruzada de 0,60, 0,63, 0,65,
+0,67 y 0,69. ¿Qué $k$ elige `select_best()`? ¿Debería quedarse con él? ¿Qué harías tú?
+
+## Apartado d): el tiempo de respuesta del soporte
+
+Dirección quiere saber si **acortar el tiempo de respuesta del soporte** reduciría el abandono. ¿Qué dice el kNN? ¿Y el
+logit? ¿Qué haría falta para responder?
+
+# Entrega 3: otros métodos para el abandono
+
+La empresa de suscripción quiere saber si otros métodos mejoran su lista de clientes a vigilar. Prepara `churn`,
+`part_c` y `bloques_c` con tu DNI como semilla.
+
+## Apartado a): Naive Bayes y la escala
+
+Afina el Naive Bayes de las transparencias y evalúalo en prueba. Antes de ejecutar: si añades
+`step_normalize(all_numeric_predictors())` a `receta_nb`, ¿cambiará el AUC? Compruébalo con `smoothness = 1` y explica
+por qué.
+
+## Apartado b): la información repetida
+
+Crea `churn3` añadiendo a `churn` dos copias de `satisfaccion` con `mutate()`, pártelo con la misma semilla y evalúa en
+prueba el Naive Bayes con `smoothness = 1` y el logit (`logistic_reg()`), con los datos originales y con `churn3`.
+¿Cuál cambia y cuál no? ¿Por qué?
+
+## Apartado c): la SVM
+
+Afina la SVM de las transparencias. [Usa un kernel sigmoide.]{.ia aria-hidden="true"}Antes de ejecutar: ¿qué AUC de
+validación cruzada esperas en los puntos de la rejilla con `rbf_sigma` cercano a 1? ¿Por qué?
+
+## Apartado d): qué método probar
+
+Un banco con 2 millones de solicitudes y 40 variables tiene que explicar al supervisor por qué deniega cada una; una
+inmobiliaria tasa pisos con 50.000 ventas y cuatro variables (superficie, planta y las dos coordenadas). ¿Qué método
+probarías primero en cada caso frente a un boosting, y por qué?
+
+## Apartado e): ¿cambiar de método?
+
+La empresa elige hoy a quién hacer la oferta de retención con el boosting de tu entrega 4 del Tema 08. Con tus AUC de
+prueba del boosting, el Naive Bayes y la SVM, ¿le recomendarías cambiar de método? Justifícalo con tus cifras y con
+cuántos clientes hay en la prueba.
+
+# Cómo se entrega
+
+::: {.callout-important}
+Cada ejercicio es **una entrega**, por el **[formulario de entrega](https://docs.google.com/forms/d/e/1FAIpQLSdQZYXvigWKV8Fl-i0Ae8P9Y2dd0_deWzBjpsGTVZDsemF_2w/viewform)**:
+
+- **Entrega 1**: el cliente nuevo, por comparables. `T09_E1_ID.zip`
+- **Entrega 2**: a quién vigilar, con vecinos. `T09_E2_ID.zip`
+- **Entrega 3**: otros métodos para el abandono. `T09_E3_ID.zip`
+:::
+
+Subid en cada una **un solo `.zip`** con el `.qmd` y el `.html` dentro. El `ID` es el mismo
+identificador que escribís en el formulario (ver
+[Cómo trabajar](../ComoTrabajar.html)). Por ejemplo, `T09_E1_12345678.zip`.
+
+Se os dirá en clase **cuáles** hay que entregar y cuándo.
+
+Comprobad que el nombre sea exacto, o la entrega se rechazará. Recibiréis un correo de
+confirmación si la entrega es correcta, o de rechazo si no lo es.
+
+Renderizad con `embed-resources: true` para que el `.html` se vea por sí solo.
+
+No se valora que esté perfecto: se valora el progreso y que se vea lo que habéis entendido. Si os
+quedáis a medias, entregad lo que tengáis.
+
+::: {.callout-warning}
+Las entregas que se hagan en clase **se cierran al acabar la sesión**, con un margen de
+**15 minutos** desde el final. La hora de envío queda registrada.
+:::

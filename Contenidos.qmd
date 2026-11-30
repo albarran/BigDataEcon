@@ -140,6 +140,13 @@ Semana 1 al final). Actualiza también las fechas de cada semana.
 
 -->
 
+## Semana 13
+(30-Nov. a 4-Dic.)
+
+  * [Tema 09 - Más algoritmos de aprendizaje supervisado](docs/Tema09.qmd)
+  * [Tema 09 - Ejercicios del tema](docs/Tema09ej1.qmd)
+  * [Tema 09 - Anexo](docs/Tema09anexo.qmd)
+
 ## Semana 12
 (23-Nov. a 27-Nov.)
 
