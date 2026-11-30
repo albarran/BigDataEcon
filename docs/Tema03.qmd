@@ -804,6 +804,8 @@ ventas |>
 
 ```{r}
 # Calcular valor del cliente
+fecha_ref <- max(ventas$fecha)   # último día con datos
+
 valor_cliente <- ventas |>
   group_by(id_cliente) |>
   mutate(
@@ -812,7 +814,7 @@ valor_cliente <- ventas |>
     ticket_promedio = mean(total),
     
     # Clasificación RFM simplificada
-    recencia_dias = as.numeric(max(fecha) - min(fecha)),
+    recencia_dias = as.numeric(fecha_ref - max(fecha)),   # días desde su última compra
     frecuencia = n(),
     monetario = sum(total)
   ) |>
