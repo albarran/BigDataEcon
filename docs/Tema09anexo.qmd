@@ -1,5 +1,5 @@
 ---
-title: "Tema 09 - Anexo: kNN, otros métodos y agregar modelos"
+title: "Tema 09 - Anexo: kNN y el código de otros métodos"
 subtitle: "Material de consulta: se mira cuando hace falta"
 author:
     - "Pedro Albarrán"
@@ -84,7 +84,7 @@ tr |>
   summarise(prediccion = mean(ventas))                   # 3. la media de su gasto
 ```
 
-- Son los tres pasos de «El algoritmo» para un cliente nuevo de 40 años y 2.000 euros de renta, con esas dos variables y $k = 10$
+- Son los tres pasos del algoritmo de «Predecir por comparables» para un cliente nuevo de 40 años y 2.000 euros de renta, con esas dos variables y $k = 10$
   - `mutate()` calcula la distancia euclídea de cada cliente de entrenamiento al nuevo
   - `arrange()` y `slice_head()` se quedan con los 10 más cercanos
   - `summarise()` promedia su gasto: **3.708** euros
@@ -122,7 +122,7 @@ pred |> rmse(ventas, .pred)
 - Quitando las divisiones por la desviación típica, sin estandarizar, sale 1.287
   - con `mujer`, `edad` y `renta`, 462 estandarizando y 1.287 sin estandarizar, casi la desviación típica del gasto (1.316): como predecir la media
 
-- Los números de `nearest_neighbor()` no cambian sin `step_normalize()`: [lo que hace `kknn` con la escala](#kknn-escala)
+- Los números de `nearest_neighbor()` no cambian sin `step_normalize()`, porque [`kknn` estandariza por su cuenta](#kknn-escala); conviene poner `step_normalize()` en la receta para que quede explícito
 
 :::
 
@@ -221,6 +221,10 @@ rejilla_k <- grid_regular(
 
 ::: {style="font-size: 86%;"}
 
+::: {.panel-tabset}
+
+### Con bucles
+
 ```{r}
 rmse0 <- rmse_vec(prueba$ventas, predict(ajustado, prueba)$.pred)
 variables <- c("mujer", "edad", "renta", "educ", "zona", "descuento")
@@ -237,293 +241,124 @@ for (j in 1:6) {
 }
 ```
 
-- `rmse0` es el RMSE de prueba con los datos tal cual
-
-- Para cada variable, el bucle de dentro baraja 20 veces su columna, vuelve a predecir y guarda cuánto sube el error; `imp` guarda la media de las 20 subidas
-  - `b[[variables[j]]]` es la columna que se llama como el texto `variables[j]`
-
-- Con `map_dbl()`, del paquete `purrr`, se puede escribir lo mismo sin bucles
-
-:::
-
-::::{.notes}
-- Verificado el 29-nov-2026 (`notes/Tema09/cifras-2026-11-29/t09_importancia.R`): `mujer` 774, `renta` 311, `edad` 214, `educ` 12, `zona` 11, `descuento` -22. Con `map_dbl()`: `imp <- map_dbl(variables, function(v) mean(map_dbl(1:20, function(r) { b <- prueba; b[[v]] <- sample(b[[v]]); rmse_vec(prueba$ventas, predict(ajustado, b)$.pred) - rmse0 })))`, mismas cifras con la misma semilla.
-::::
-
-# Otros métodos
-
-## Clasificadores generativos y discriminativos {#generativo}
-
-::: {style="font-size: 84%;"}
-
-- Un clasificador **discriminativo** modeliza directamente lo que se quiere predecir: $\Pr(y = k \mid \mathbf{x})$, como el logit, o solo la frontera, como la SVM
-  - dice dónde está la frontera entre las clases, y nada de cómo son las $X$ en cada clase
-
-- Un clasificador **generativo** modeliza $\Pr(\mathbf{x} \mid y = k)$, cómo se distribuyen las $X$ en cada clase, y $\Pr(y = k)$
-  - con las dos tiene la conjunta de $\mathbf{x}$ e $y$, y podría **generar** observaciones nuevas: la clase y luego sus $X$
-  - para clasificar, les da la vuelta con el teorema de Bayes
-
-- Naive Bayes es generativo, y el análisis discriminante lineal también
-
-:::
-
-::::{.notes}
-- ISLR 2.ª ed. §4.4, p. 141: el logit modeliza «the conditional distribution of the response Y, given the predictor(s) X»; los generativos, «the distribution of the predictors X separately in each of the response classes», y después Bayes. Wikipedia, «Generative model» y «Discriminative model»: modelo de la conjunta frente a modelo de la condicional; los discriminativos «do not allow one to generate samples from the joint distribution». Ng y Jordan (2002, NIPS 14). La SVM es discriminativa sin modelizar probabilidades: aprende la frontera directamente.
-::::
-
-## El análisis discriminante lineal (LDA) {#lda}
-
-::: {style="font-size: 84%;"}
-
-- Supone que, en cada clase, las $X$ son normales con su propia media y la **misma** varianza
-  - con varias $X$, la misma matriz de varianzas y covarianzas
-
-- Con una $X$, Bayes y ese supuesto, la clase más probable es la de mayor
-  $$
-  \delta_k(x) = x\,\frac{\mu_k}{\sigma^2} - \frac{\mu_k^2}{2\sigma^2} + \log \Pr(y = k)
-  $$
-  - es la **función discriminante** de la clase $k$: la que discrimina entre clases
-  - sale del logaritmo de la normal: el término en $x^2$ es igual en todas las clases y se va
-
-- $\delta_k(x)$ es **lineal** en $x$, y por eso la frontera, donde $\delta_1(x) = \delta_2(x)$, es lineal, como en el logit
-  - si cada clase tiene su varianza, el $x^2$ no se va y la frontera es cuadrática: QDA
-
-- Naive Bayes con normales de la misma varianza en todas las clases es un LDA sin correlaciones entre las $X$
+### Con `map_dbl()`
 
 ```{r}
-lda <- discrim_linear() |> set_engine("MASS")
+set.seed(12345678)
+imp <- map_dbl(variables, function(v) {
+         mean(map_dbl(1:20, function(r) {
+           b <- prueba
+           b[[v]] <- sample(b[[v]])
+           rmse_vec(prueba$ventas, predict(ajustado, b)$.pred) - rmse0
+         }))
+       })
 ```
+
+- `map_dbl()`, del paquete `purrr`, aplica la función a cada elemento y devuelve un vector de números: hace lo mismo sin bucles
+
+:::
+
+- `rmse0` es el RMSE de prueba con los datos tal cual
+
+- Para cada variable, se baraja 20 veces su columna, se vuelve a predecir y se guarda cuánto sube el error; `imp` guarda la media de las 20 subidas
+  - `b[[variables[j]]]` es la columna que se llama como el texto `variables[j]`
 
 :::
 
 ::::{.notes}
-- ISLR 2.ª ed. §4.4.1, ecuaciones (4.17), (4.18) y (4.22), y p. 145: «The word linear in the classifier's name stems from the fact that the discriminant functions δ̂k(x) in (4.22) are linear functions of x». §4.4.3 (QDA). §4.5.1, pp. 159-160: con $N(\mu_{kj}, \sigma_j^2)$, Naive Bayes «is actually a special case of LDA» con la matriz de varianzas diagonal. `discrim_linear()` está en `discrim`; el motor `MASS` viene con R.
+- Verificado el 29-nov-2026 (`notes/Tema09/cifras-2026-11-29/t09_importancia.R`): `mujer` 774, `renta` 311, `edad` 214, `educ` 12, `zona` 11, `descuento` -22. Con `map_dbl()`, mismas cifras con la misma semilla.
 ::::
 
-## Naive Bayes: la densidad de una numérica {#nb-densidad}
+# Otros métodos: el código
+
+## Naive Bayes con `tidymodels` {#nb-codigo}
 
 ::: {style="font-size: 82%;"}
 
-- Para una numérica, Naive Bayes estima su densidad en cada clase con un **núcleo** (*kernel*)
-  - pone una campana pequeña sobre cada observación y las suma: donde hay muchas, la densidad es alta
-  - el ancho de las campanas decide lo suave que sale: estrechas, sigue cada dato; anchas, solo la forma general
-- `smoothness` multiplica el ancho que se elige por defecto: es el `adjust` de `geom_density()`
+Con `churn` y su partición `part_c` del Tema 07 (los bloques `bloques_c`, como en kNN):
 
-:::: {.columns}
-::: {.column width=50%}
 ```{r}
-#| eval: true
-#| fig-width: 5
-#| fig-height: 3
-#| fig-show: asis
-ggplot(training(part_c),
-       aes(minutos_uso_mes,
-           colour = churn)) +
-  geom_density(adjust = 0.5)
+library(discrim)        # install.packages(c("discrim", "naivebayes")) la primera vez
+receta_nb  <- recipe(churn ~ ., data = training(part_c))
+
+nb         <- naive_Bayes(smoothness = tune(), Laplace = 1) |>
+              set_engine("naivebayes")
+
+rejilla_nb <- grid_regular(smoothness(range = c(0.5, 4)), levels = 8)
+ajuste_nb  <- tune_grid(workflow(receta_nb, nb), resamples = bloques_c,
+                        grid = rejilla_nb, metrics = metric_set(roc_auc))
 ```
+
+- La receta no tiene pasos: las cualitativas entran como factores y no hace falta estandarizar
+- `smoothness`: el ancho con que se estima la densidad de cada variable numérica; más ancho, más suave
+- `Laplace`: suma 1 a cada recuento, para que una categoría que no aparece en una clase no dé probabilidad 0
+- El resto es lo de siempre: `select_best()`, `finalize_workflow()` y `last_fit()`
+
 :::
-::: {.column width=50%}
+
+::::{.notes}
+- Verificado el 30-nov-2026 (`notes/Tema09/cifras-2026-11-30/t09_otros.R` y `.out`, DNI 12345678): mejor `smoothness` 2,5-3 (AUC de VC 0,717); prueba 0,705.
+- Motor `naivebayes`: `smoothness` pasa a `adjust` de `density()`; `Laplace` a `laplace`.
+::::
+
+## SVM con `tidymodels` {#svm-codigo}
+
+::: {style="font-size: 82%;"}
+
 ```{r}
-#| eval: true
-#| fig-width: 5
-#| fig-height: 3
-#| fig-show: asis
-ggplot(training(part_c),
-       aes(minutos_uso_mes,
-           colour = churn)) +
-  geom_density(adjust = 2.5)
+svm         <- svm_rbf(cost = tune(), rbf_sigma = tune()) |>
+               set_engine("kernlab") |>          # install.packages("kernlab")
+               set_mode("classification")
+
+rejilla_svm <- grid_space_filling(cost(range = c(-2, 6)), rbf_sigma(range = c(-4, 0)),
+                                  size = 20)     # cost de 2^-2 a 2^6; rbf_sigma de 10^-4 a 1
+set.seed(12345678)       # las probabilidades de kernlab salen de una VC interna
+ajuste_svm  <- tune_grid(workflow(receta_c, svm), resamples = bloques_c,
+                         grid = rejilla_svm, metrics = metric_set(roc_auc))
 ```
-:::
-::::
 
-- Con `adjust = 0.5` salen picos que son ruido de la muestra (más varianza); con `2.5`, más suave (más sesgo)
-
-:::
-
-::::{.notes}
-- `naive_bayes()` de `naivebayes` con `usekernel = TRUE`: la densidad es la de `density()`, con el ancho de banda de la regla de Silverman (`bw.nrd0`) multiplicado por `adjust`; parsnip pasa `smoothness` a `adjust`. La mejor en VC del principal es 2,5.
-::::
-
-## Naive Bayes: la corrección de Laplace {#nb-laplace}
-
-::: {style="font-size: 84%;"}
-
-- Para una cualitativa, $\Pr(x_j = c \mid y = k)$ es la proporción de la categoría $c$ entre los clientes de la clase $k$
-  - si ningún cliente de la clase $k$ tiene esa categoría, la proporción es 0
-  - y el producto de las $p$ probabilidades sale 0, digan lo que digan las otras variables
-
-- La **corrección de Laplace** suma $L$ a cada cuenta antes de dividir:
-  $$
-  \Pr(x_j = c \mid y = k) = \frac{n_{kc} + L}{n_k + L \cdot C}
-  $$
-  - $n_{kc}$: clientes de la clase $k$ con la categoría $c$; $n_k$: clientes de la clase $k$; $C$: número de categorías
-  - con $L = 1$, una categoría que no aparece en la clase recibe una probabilidad pequeña, nunca 0
+- `receta_c` es la de kNN: dummies y estandarizar
+- `cost`: el precio de cada punto dentro del margen o al otro lado; alto, la frontera se ciñe al entrenamiento
+- `rbf_sigma`: con el kernel radial, cuánto cae el parecido con la distancia; alto, solo se parecen los muy cercanos
+- El mejor `cost` depende de `rbf_sigma`: se afinan a la vez con `grid_space_filling()`, que da 20 valores distintos de cada uno (una rejilla regular de 25 puntos, solo 5)
 
 :::
 
 ::::{.notes}
-- Documentación de `naive_bayes()` (`naivebayes` 1.0.0): `laplace`, «value used for Laplace smoothing (additive smoothing)», 0 por defecto; parsnip lo pasa desde `Laplace`. En la partición del deck ninguna categoría de `churn` queda vacía en una clase (la celda menor, 13 clientes): `Laplace = 0` da 0,720 de AUC de prueba y `Laplace = 1`, 0,722 (`notes/Tema09/cifras-2026-11-30/t09_comprobaciones.out`). Importa con categorías raras o muestras pequeñas.
+- Verificado el 30-nov-2026 (`t09_espacio.R` y `.out`): mejor AUC de VC 0,739 (`cost` 11,1, `rbf_sigma` 0,003); prueba 0,735. Con `rbf_sigma` 0,38 o más, 0,50: cada cliente solo se parece a sí mismo.
+- `kernlab` avisa a veces de «maximum number of iterations reached» con `cost` alto; no cambia el resultado.
 ::::
 
-## SVM: el kernel {#svm-kernel}
+## Redes neuronales con `tidymodels` {#red-codigo}
 
-::: {style="font-size: 84%;"}
+::: {style="font-size: 82%;"}
 
-![](figure/SVM_nonlinear.png){width=50% fig-align="center"}
-
-- Con las variables originales ninguna recta separa las clases; al añadir una que es una transformación de ellas, un plano sí las separa
-  - vuelto a las variables originales, ese plano es una frontera curva
-
-- El **kernel** hace esa cuenta sin crear las variables nuevas: solo necesita el parecido entre cada par de observaciones
-  - lineal (frontera plana), polinómico (`svm_poly()`) o radial (`svm_rbf()`)
-
-
-:::
-
-::::{.notes}
-- Figura del legado (`legacy2025-26/Tema09.qmd`, «SVM (cont.)»). ISLR 2.ª ed. §9.3.2 (kernels) y §9.5, ecuación (9.25): «hinge loss» más penalización ridge; el logit y la SVM lineal «often give very similar results».
-::::
-
-## SVM: el coste {#svm-coste}
-
-::: {style="font-size: 84%;"}
-
-- Cuando las clases se solapan, la SVM admite puntos dentro del margen o al otro lado de la frontera
-  - $\xi_i$ mide cuánto se pasa el punto $i$: 0 si queda fuera del margen y en su lado
-
-- Elige la frontera que minimiza
-  $$
-  \tfrac{1}{2} \lVert \boldsymbol{\beta} \rVert^2 + C \sum_{i=1}^n \xi_i
-  $$
-  - el primer término es pequeño cuando el margen es ancho; el segundo suma lo que se pasan los puntos
-  - `cost` es $C$, el precio de cada unidad que se pasa
-
-- Con $C$ alto, se paga mucho por cada punto mal colocado: margen estrecho, que se ciñe al entrenamiento y sobreajusta
-  - con $C$ bajo, margen ancho y más puntos que son vectores soporte: menos varianza, más sesgo
-
-:::
-
-::::{.notes}
-- ESL §12.2, ecuación (12.8): «min ½‖β‖² + C Σ ξ_i»; p. 424: «A large value of C ... lead to an overfit wiggly boundary». Documentación de `kernlab::ksvm()`: `C`, «cost of constraints violation ... the 'C'-constant of the regularization term in the Lagrange formulation»; parsnip pasa `cost` a `C`. En ISLR (§9.2.2) la $C$ es un presupuesto de violaciones y va al revés: allí $C$ grande es margen ancho.
-::::
-
-## Redes: dos nodos dan una interacción {#red-interaccion}
-
-::: {style="font-size: 84%;"}
-
-- Una red con una capa oculta de $K$ nodos y activación $g$ predice
-  $$
-  f(\mathbf{x}) = \beta_0 + \sum_{k=1}^{K} \beta_k \, g\Big(w_{k0} + \sum_{j=1}^{p} w_{kj} X_j\Big)
-  $$
-  - cada nodo es una combinación lineal de las $X$ transformada con $g$; la salida suma los nodos con pesos $\beta_k$
-
-- Con $g$ lineal, $f$ sería otra combinación lineal de las $X$: la no linealidad la pone $g$
-
-- Con dos variables, dos nodos y $g(z) = z^2$, tomando $w_{k0} = 0$, $w_{11} = w_{12} = w_{21} = 1$, $w_{22} = -1$, $\beta_0 = 0$ y $\beta_1 = -\beta_2 = \tfrac14$:
-  $$
-  f(\mathbf{x}) = \tfrac14 (X_1 + X_2)^2 - \tfrac14 (X_1 - X_2)^2 = X_1 X_2
-  $$
-  - la red construye la interacción sin que nadie la escriba en la fórmula
-
-- Con la logística o la ReLU no sale exacta, pero con nodos suficientes una sola capa aproxima cualquier función continua
-
-:::
-
-::::{.notes}
-- ISLR 2.ª ed. §10.1, ecuaciones (10.1) y (10.8), con estos mismos pesos: «the sum of two nonlinear transformations of linear functions can give us an interaction». Teorema de aproximación universal (Cybenko, 1989; Hornik, 1991; Wikipedia, «Universal approximation theorem»): una capa oculta con activación no polinómica. Montúfar, Pascanu, Cho y Bengio (2014, NeurIPS): con varias capas, el número de regiones lineales crece exponencialmente con la profundidad.
-::::
-
-# Agregar modelos
-
-## Boosting con un aprendiz lineal: qué hace {#boosting-lineal}
-
-::: {style="font-size: 84%;"}
-
-- El boosting del Tema 08 empieza con la media y, en cada paso, ajusta un aprendiz a los residuos y suma una fracción $\nu$ (`learn_rate`) de su predicción
-
-- Si el aprendiz es una **regresión lineal** de los residuos sobre unas columnas, cada paso $b$ suma $\nu\, \mathbf{x}'\hat{\boldsymbol\gamma}_b$, y tras $B$ pasos
-  $$
-  \hat f_B(\mathbf{x}) = \bar y + \nu \sum_{b=1}^{B} \mathbf{x}'\hat{\boldsymbol\gamma}_b = \bar y + \mathbf{x}' \Big( \nu \sum_{b=1}^{B} \hat{\boldsymbol\gamma}_b \Big)
-  $$
-  - la suma de modelos lineales es **un modelo lineal**, con coeficientes $\boldsymbol\beta = \nu \sum_b \hat{\boldsymbol\gamma}_b$: no hay árboles, ni interacciones o umbrales que no estén en las columnas
-
-- Con las columnas de la fórmula del Tema 07, el modelo es el mismo que el del LASSO; cambia cómo se regulariza
-  - los coeficientes salen de cero y crecen paso a paso: con muchos pasos se acercan a MCO
-  - **parar pronto** los deja pequeños: el número de pasos hace el papel de $\lambda$
-
-:::
-
-::::{.notes}
-- ESL §10.10 y §16.2 (boosting con aprendices lineales y su relación con el LASSO); ISLR 2.ª ed. §8.2.3 (algoritmo 8.2: el boosting con un aprendiz cualquiera). Parar pronto el descenso por gradiente en mínimos cuadrados se parece a ridge: Ali, Kolter y Tibshirani (2019, AISTATS).
-::::
-
-## Boosting lineal con `tidymodels`
-
-::: {style="font-size: 80%;"}
+Con la tienda del Tema 07 (`receta`, con dummies y estandarizar, y `bloques`):
 
 ```{r}
-#| eval: true
-#| output: true
-formula_t07 <- ventas ~ (poly(edad, 4) + poly(log(renta), 4) +
-                         educ + mujer + descuento + zona)^2
-for (B in c(10, 50, 1000)) {
-  boost_lin <- boost_tree(trees = B, learn_rate = 0.1) |>
-               set_engine("xgboost", booster = "gblinear",
-                          updater = "coord_descent", verbosity = 0) |>
+red         <- mlp(hidden_units = tune(), penalty = tune(), epochs = 500) |>
+               set_engine("nnet") |>
                set_mode("regression")
-  rmse <- workflow(formula_t07, boost_lin) |> last_fit(part) |>
-          collect_metrics() |> filter(.metric == "rmse") |> pull(.estimate)
-  cat(B, "pasos: RMSE de prueba", round(rmse), "\n")
-}
+
+rejilla_red <- grid_space_filling(hidden_units(range = c(2, 10)),
+                                  penalty(range = c(-2, 2)), size = 20)  # penalty de 0,01 a 100
+set.seed(12345678)                                   # los pesos empiezan al azar
+ajuste_red  <- tune_grid(workflow(receta, red), resamples = bloques,
+                         grid = rejilla_red, metrics = metric_set(rmse))
 ```
 
-- `booster = "gblinear"` cambia el aprendiz: cada paso es un ajuste lineal, **no un árbol**
-  - `trees` cuenta los pasos: el nombre viene del boosting de árboles; `learn_rate` es $\nu$
-  - `updater = "coord_descent"` recorre los coeficientes uno detrás de otro y da siempre el mismo resultado
-- `gblinear` mueve **todos** los coeficientes en cada paso, así que parar pronto se parece más a ridge que al LASSO
-- El error de prueba baja y luego sube: con pocos pasos falta ajuste; con muchos, sobreajusta como MCO
+- `hidden_units`: los nodos de la capa oculta; `nnet` tiene una sola capa
+- `penalty`: penaliza el tamaño de los pesos, como ridge (Tema 06)
+- `epochs`: el máximo de vueltas de la estimación sobre los datos; parar antes también regulariza
+- Sin polinomios ni interacciones en la receta: la no linealidad la pone la red
 
 :::
 
 ::::{.notes}
-- Las mismas cifras en `notes/Tema09/cifras-2026-11-30/t09_gblinear_cd.R` y `.out`: 577 (10), 482 (50), 507 (200), 513 (1.000), iguales en dos ejecuciones; desde el primer paso los 91 coeficientes son distintos de cero. MCO con la misma fórmula: 595. El actualizador por defecto (`shotgun`) es paralelo y no determinista (documentación de parámetros de XGBoost). parsnip describe `trees` de `boost_tree()` como «the number of trees contained in the ensemble». `verbosity = 0` quita el aviso de `xgboost` sobre los argumentos de árbol que no usa.
+- Verificado el 30-nov-2026 (`t09_espacio.R` y `.out`, tienda): mejor RMSE de VC 582 (8 nodos, `penalty` 3,4); prueba 660: con 323 clientes la red es inestable.
+- `epochs` pasa a `maxit` de `nnet`. Motores de `mlp()`: `nnet` y `keras`, una capa; `brulee_two_layer`, dos; `brulee`, las que se quieran (necesita `torch`).
 ::::
 
-## Boosting lineal a mano: los coeficientes, uno a uno
-
-::: {style="font-size: 78%;"}
-
-- Si en cada paso se mueve **un solo** coeficiente, el de la columna más correlacionada con los residuos, y en una cantidad fija $\varepsilon$, es el *forward stagewise*
-
-```{r}
-#| eval: true
-#| output: true
-formula <- ventas ~ (poly(edad, 4) + poly(log(renta), 4) +
-                       educ + mujer + descuento + zona)^2   # la del Tema 07
-mf <- model.frame(formula, training(part))                  # guarda las bases de poly()
-X  <- scale(model.matrix(terms(mf), mf)[, -1])              # 78 columnas estandarizadas
-Xp <- scale(model.matrix(terms(mf), testing(part))[, -1],   # la prueba, con las medias
-            attr(X, "scaled:center"), attr(X, "scaled:scale"))  # del entrenamiento
-y  <- training(part)$ventas; beta <- rep(0, ncol(X)); f <- mean(y); eps <- 0.5
-for (b in 1:20000) {
-  r <- y - f; j <- which.max(abs(crossprod(X, r)))           # la columna que más explica el residuo
-  d <- eps * sign(sum(X[, j] * r)); beta[j] <- beta[j] + d; f <- f + d * X[, j]
-  if (b %in% c(2000, 6000, 20000))
-    cat(b, "pasos:", sum(beta != 0), "coeficientes; RMSE de prueba",
-        round(sqrt(mean((testing(part)$ventas - mean(y) - Xp %*% beta)^2))), "\n")
-}
-```
-
-- Los coeficientes entran **uno a uno**, como en el camino del LASSO, y el error de prueba primero baja y luego sube
-  - con pasos pequeños el camino se parece al del LASSO, aunque puede diferir con columnas correlacionadas
-
-:::
-
-::::{.notes}
-- Salida del código ejecutado en el render; las mismas cifras en `notes/Tema09/cifras-2026-11-30/t09_stagewise_anexo.out`. Otros puntos del camino (29-nov-2026, `notes/Tema09/cifras-2026-11-29/t09_stagewise.R`; semilla 12345678, 80/20, columnas estandarizadas con media y desviación típica del entrenamiento y, en la prueba, las bases de `poly()` del entrenamiento; `eps = 0.5` euros por paso): pasos / coeficientes distintos de cero / RMSE de prueba: 1.000 / 4 / 1.011; 2.000 / 4 / 724; 2.500 / 5 / 598; 3.000 / 7 / 498; 4.000 / 16 / 390; 6.000 / 49 / 367; 10.000 / 73 / 424; 20.000 / 78 / 576. MCO con las 78 columnas: 595 en prueba. Las cifras del 16-nov (143 columnas, 583, 1.556, 1.862) eran con `educ` como factor. Aquí `scale()` estandariza con el propio entrenamiento (`model.matrix()` construye las columnas de la fórmula); `crossprod(X, r)` es la correlación, sin dividir, de cada columna con el residuo.
-- La coincidencia exacta con el LASSO solo se da si los coeficientes del LASSO no cambian de dirección a lo largo del camino (ESL §16.2.3; Hastie, Taylor, Tibshirani y Walther, 2007, *monotone lasso*).
-- Referencias: Efron, Hastie, Johnstone y Tibshirani (2004, *least angle regression*); ESL §16.2 y §10.10; Bühlmann y Hothorn (2007), `mboost` con `glmboost()` (no instalado).
-::::
 
 # `tidymodels` y scikit-learn
 

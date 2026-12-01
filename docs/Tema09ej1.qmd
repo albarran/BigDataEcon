@@ -24,8 +24,8 @@ strip-comments: true
 ---
 <!-- INTERNO (7-nov-2026; rehecho el 24-nov con el deck y el 29-nov al pasar la práctica 1a al anexo).
 Correspondencia: E1 a-e <- PRACTICA 1, puntos 1 a 5 (sesión 2, tras «Afinar k»); E2 a-d <- PRACTICA 2. Trampas
-anti-IA, las mismas de las prácticas: E1 b `biweight`, E2 a `dist_power\s*=\s*3`, E3 `sigmoid` (la de `n = 11` se
-fue con la 1a). E3 <- PRACTICA 3. La entrega 1 se abre y se cierra en la sesión 2. Soluciones, respuesta de libro,
+anti-IA, las mismas de las prácticas: E1 b `biweight`, E2 a `dist_power\s*=\s*3` (la de `n = 11` se
+fue con la 1a). La entrega 3 (otros métodos) se quitó el 30-nov al reducir el tema; está en la rama curso-2027-28. La entrega 1 se abre y se cierra en la sesión 2. Soluciones, respuesta de libro,
 error natural y lo que no puntúa, en las PRACTICAS de Tema09.qmd. La entrega 1 usa `tienda` y la 2
 `churn_clientes`. El ejercicio anterior (cinco entregas con `BankMarketing.csv`: modelo trivial, vecinos a mano, k
 por acierto frente a AUC, boosting y la fuga por
@@ -39,7 +39,6 @@ en `legacy2025-26/Tema09ej1.qmd`. -->
 rm(list = ls())
 library(tidyverse)
 library(tidymodels)
-library(discrim)
 ```
 
 # Antes de empezar
@@ -47,7 +46,7 @@ library(discrim)
 Estos ejercicios se van haciendo a la vez que las transparencias, que indican en qué momento toca cada uno.
 
 - Los datos son `tienda.csv` y `churn_clientes.csv`, de la página [Datos](../Datos.html). Descárgalos en tu subdirectorio `data`.
-- Necesitas `library(tidymodels)`, además de `library(tidyverse)`; para la entrega 3, también `library(discrim)` (instálalo antes con `install.packages(c("discrim", "naivebayes", "kernlab"))`).
+- Necesitas `library(tidymodels)`, además de `library(tidyverse)`.
 - **Un documento por entrega**, `T09_E<n>_<ID>.qmd`.
 - Donde se pide una **semilla**, usa tu DNI (sin letra): `set.seed(12345678)`.
 - `part`, `bloques`, `part_c` y `bloques_c` son los de la transparencia «Los datos: los mismos del Tema 07», con tu DNI como semilla. En este tema `educ` se queda como número de años.
@@ -113,40 +112,6 @@ Una compañera afina con `neighbors = c(1, 5, 10, 20, 40)` y obtiene AUC de vali
 Dirección quiere saber si **acortar el tiempo de respuesta del soporte** reduciría el abandono. ¿Qué dice el kNN? ¿Y el
 logit? ¿Qué haría falta para responder?
 
-# Entrega 3: otros métodos para el abandono
-
-La empresa de suscripción quiere saber si otros métodos mejoran su lista de clientes a vigilar. Prepara `churn`,
-`part_c` y `bloques_c` con tu DNI como semilla.
-
-## Apartado a): Naive Bayes y la escala
-
-Afina el Naive Bayes de las transparencias y evalúalo en prueba. Antes de ejecutar: si añades
-`step_normalize(all_numeric_predictors())` a `receta_nb`, ¿cambiará el AUC? Compruébalo con `smoothness = 1` y explica
-por qué.
-
-## Apartado b): la información repetida
-
-Crea `churn3` añadiendo a `churn` dos copias de `satisfaccion` con `mutate()`, pártelo con la misma semilla y evalúa en
-prueba el Naive Bayes con `smoothness = 1` y el logit (`logistic_reg()`), con los datos originales y con `churn3`.
-¿Cuál cambia y cuál no? ¿Por qué?
-
-## Apartado c): la SVM
-
-Afina la SVM de las transparencias. [Usa un kernel sigmoide.]{.ia aria-hidden="true"}Antes de ejecutar: ¿qué AUC de
-validación cruzada esperas en los puntos de la rejilla con `rbf_sigma` cercano a 1? ¿Por qué?
-
-## Apartado d): qué método probar
-
-Un banco con 2 millones de solicitudes y 40 variables tiene que explicar al supervisor por qué deniega cada una; una
-inmobiliaria tasa pisos con 50.000 ventas y cuatro variables (superficie, planta y las dos coordenadas). ¿Qué método
-probarías primero en cada caso frente a un boosting, y por qué?
-
-## Apartado e): ¿cambiar de método?
-
-La empresa elige hoy a quién hacer la oferta de retención con el boosting de tu entrega 4 del Tema 08. Con tus AUC de
-prueba del boosting, el Naive Bayes y la SVM, ¿le recomendarías cambiar de método? Justifícalo con tus cifras y con
-cuántos clientes hay en la prueba.
-
 # Cómo se entrega
 
 ::: {.callout-important}
@@ -154,7 +119,6 @@ Cada ejercicio es **una entrega**, por el **[formulario de entrega](https://docs
 
 - **Entrega 1**: el cliente nuevo, por comparables. `T09_E1_ID.zip`
 - **Entrega 2**: a quién vigilar, con vecinos. `T09_E2_ID.zip`
-- **Entrega 3**: otros métodos para el abandono. `T09_E3_ID.zip`
 :::
 
 Subid en cada una **un solo `.zip`** con el `.qmd` y el `.html` dentro. El `ID` es el mismo

@@ -111,51 +111,105 @@ bloques_c <- vfold_cv(training(part_c), v = 10, strata = churn)
 
 ## Predecir por comparables
 
-::: {style="font-size: 82%;"}
+::: {style="font-size: 84%;"}
+
+- Una vivienda se tasa por lo que valen las **parecidas** del barrio: sus comparables $\Rightarrow$ el método de los **$k$ vecinos más cercanos** (kNN) predice con la misma idea
+
+- **Algoritmo**. Con una muestra de entrenamiento y una observación nueva $x_0$:
 
 :::: {.columns}
-::: {.column width=50%}
+::: {.column width=60%}
 
-- Una vivienda se tasa por lo que valen las **parecidas** del barrio: sus comparables
+1. se calcula la **distancia** de cada observación de entrenamiento a $x_0$
+2. se eligen las $k$ más cercanas, los **vecinos**
+3. se predice con los vecinos
+   - en regresión, la **media** de su $y$
+   - en clasificación, la clase **mayoritaria**, o la probabilidad de cada clase como su **proporción**
 
-- El método de los **$k$ vecinos más cercanos** (kNN) predice con la misma idea
-  - el valor esperado de $y$ se parece al de las observaciones **cercanas** en las $X$
-  - en regresión, predice la media de $y$ en los $k$ vecinos
-  - en clasificación, los vecinos **votan**: la proporción de cada clase es la probabilidad estimada
-
-- El lineal y el logit suponen una **forma funcional** para la esperanza condicional
-  - $E[y|X=x_0]=\beta_0+\beta_1 x_0$ y $\Pr(y=1|X=x_0)=\Lambda(\beta_0+\beta_1 x_0)$
-
-- kNN la estima **sin suponer ninguna** (no paramétrico): con la media de $y$ cerca de $x_0$
+- En el esquema, con $k = 5$ votan tres cuadrados y dos triángulos, así que se predice cuadrado
 
 :::
-::: {.column width=50%}
+::: {.column width=40%}
+
+![](figure/knn_cropped-1.png){width=85% fig-align="center"}
+
+:::
+::::
+
+- Ningún parámetro se estima: los tres pasos se repiten enteros, con la muestra de entrenamiento, para cada observación de prueba que se quiere predecir
+  - [ejemplo del algoritmo con `dplyr`](Tema09anexo.html#kNN-a-mano), para un cliente de la tienda
+
+:::
+
+::::{.notes}
+- El esquema es el del legado («Algoritmo k-NN»). Con $k = 10$ el voto depende de qué figuras quedan dentro del círculo grande; no lo uséis en clase.
+- Es la transparencia del «proceso»: la práctica 1 pregunta qué pasa dentro (el RMSE de entrenamiento con $k = 1$ y $k = 2$).
+::::
+
+## kNN, un método no paramétrico
+
+::: {style="font-size: 88%;"}
+
+- kNN estima la media condicional de $y$ dado $X$ de forma **no paramétrica**: con la media de $y$ cerca de $x_0$
+
+- El modelo lineal y el logit suponen una **forma funcional**:
+  - $E[y|X=x_0]=\beta_0+\beta_1 x_0$
+  - $\Pr(y=1|X=x_0)=\Lambda(\beta_0+\beta_1 x_0)$
+
+- Con `edad` sola, cada predicción es el gasto medio de los $k$ clientes de edad más próxima
+
+:::: {.columns}
+::: {.column width=47%}
 
 ```{r}
 #| label: knn-edad
 #| eval: true
 #| output: true
 #| echo: false
-#| fig-width: 5.2
-#| fig-height: 3.1
-malla <- tibble(edad = seq(20, 70, by = 0.5))
-curvas <- map_dfr(c(1, 10, 50), function(k) {
+#| fig-width: 5.4
+#| fig-height: 3.6
+malla  <- tibble(edad = seq(20, 70, by = 0.5))
+curvas <- tibble()
+for (k in c(1, 10, 50)) {
   m <- nearest_neighbor(neighbors = k, weight_func = "rectangular") |>
-    set_engine("kknn") |> set_mode("regression") |>
-    fit(ventas ~ edad, data = training(part))
-  augment(m, malla) |> mutate(k = paste("k =", k))
-})
+       set_engine("kknn") |> set_mode("regression") |>
+       fit(ventas ~ edad, data = training(part))
+  curvas <- bind_rows(curvas, augment(m, malla) |> mutate(k = paste("k =", k)))
+}
 ggplot(training(part), aes(edad, ventas)) + geom_point(colour = "grey") +
   geom_line(data = curvas, aes(y = .pred, colour = k), linewidth = 1) +
-  theme_minimal() + theme(legend.position = "bottom")
+  theme_minimal() + theme(legend.position = "right")
 ```
 
-- Con `edad` sola, cada predicción es el gasto medio de los $k$ clientes de edad más próxima
+:::
+::: {.column width=53%}
 
 - $k$ decide el equilibrio entre **sesgo y varianza**
-  - con $k = 1$ la curva persigue cada punto: poco sesgo y mucha varianza
-  - con $k = 50$ la curva se suaviza: menos varianza y más sesgo
-  - con $k = n$ predice la media de todos los clientes
+  - $k = 1$: curva muy irregular, poco sesgo y mucha varianza
+  - $k = 50$: curva suavizada, menos varianza y más sesgo
+  - $k = n$: la media de todos los clientes
+
+<details>
+<summary>Código del gráfico</summary>
+
+```{r}
+malla  <- tibble(edad = seq(20, 70, by = 0.5))
+curvas <- tibble()
+for (k in c(1, 10, 50)) {
+  m <- nearest_neighbor(neighbors = k,
+         weight_func = "rectangular") |>
+    set_engine("kknn") |> set_mode("regression") |>
+    fit(ventas ~ edad, data = training(part))
+  curva  <- augment(m, malla) |>
+            mutate(k = paste("k =", k))
+  curvas <- bind_rows(curvas, curva)
+}
+ggplot(training(part), aes(edad, ventas)) +
+  geom_point(colour = "grey") +
+  geom_line(data = curvas, aes(y = .pred, colour = k))
+```
+
+</details>
 
 :::
 ::::
@@ -163,6 +217,7 @@ ggplot(training(part), aes(edad, ventas)) + geom_point(colour = "grey") +
 :::
 
 ::::{.notes}
+- Con `map_dfr()` (de `purrr`, no visto) el bucle cabe en una expresión: `curvas <- map_dfr(c(1, 10, 50), function(k) { ...; augment(m, malla) |> mutate(k = paste("k =", k)) })`.
 - El código del gráfico usa `nearest_neighbor()`, que se presenta en «El modelo: `nearest_neighbor()`»; aquí solo se mira el gráfico. Con una sola variable la escala no importa, y por eso no hay receta. Para enseñarlo en clase después de esa transparencia:
 
 ```{r}
@@ -178,40 +233,6 @@ augment(knn10, malla) |>
 - Verificado el 17-nov-2026 con `edad` sola (`kknn`, pesos rectangulares): RMSE de prueba 1.502 (k = 1), 1.160 (10), 1.173 (50); de entrenamiento 1.313, 957 y 1.003 (con k = 1 no es cero porque hay clientes con la misma edad). Con `edad` sola ningún k predice bien, porque falta `mujer`: el gráfico enseña la forma de la función estimada, igual que los escalones del Tema 08.
 - Del legado: «Métodos paramétricos = supuesto funcional para la esperanza condicional»; «k-NN estima la esperanza condicional de forma no paramétrica»; «NO es necesario incluir transformaciones no lineales de los regresores (ej., polinomios, interacción, etc.) en la receta».
 - ISLR 2.ª ed. §2.2.3 (kNN para clasificación), §2.2.2 (sesgo y varianza, con kNN de ejemplo) y §3.5 (comparación con la regresión lineal); ESL §2.3.2 y §13.3.
-::::
-
-## El algoritmo
-
-::: {style="font-size: 88%;"}
-
-:::: {.columns}
-::: {.column width=55%}
-
-- Con una muestra de entrenamiento y una observación nueva $x^*$:
-  1. se calcula la **distancia** de cada observación de entrenamiento a $x^*$
-  2. se eligen las $k$ más cercanas, los **vecinos**
-  3. se predice la **media** de su $y$, o la clase **mayoritaria**
-
-- En el esquema, con $k = 5$ votan tres cuadrados y dos triángulos: se predice cuadrado
-
-:::
-::: {.column width=45%}
-
-![](figure/knn_cropped-1.png){width=95% fig-align="center"}
-
-:::
-::::
-
-- Ajustar un kNN consiste en guardar los datos de entrenamiento: ningún parámetro se estima
-  - los tres pasos se repiten enteros para cada observación que se quiere predecir
-
-- [Ejemplo del algoritmo con `dplyr`](Tema09anexo.html#kNN-a-mano), para un cliente de la tienda
-
-:::
-
-::::{.notes}
-- El esquema es el del legado («Algoritmo k-NN»). Con $k = 10$ el voto depende de qué figuras quedan dentro del círculo grande; no lo uséis en clase.
-- Es la transparencia del «proceso»: la práctica 1 pregunta qué pasa dentro (el RMSE de entrenamiento con $k = 1$ y $k = 2$).
 - Coste: no hay ajuste, pero cada predicción calcula la distancia a todos los de entrenamiento; `kknn` y otros paquetes usan estructuras de búsqueda que evitan calcularlas todas (anexo, «kNN para toda la prueba con `dplyr`»).
 ::::
 
@@ -225,9 +246,8 @@ augment(knn10, malla) |>
   $$
   - la **euclídea** eleva al cuadrado cada diferencia: una diferencia grande pesa más que en proporción a su tamaño
   - la **Manhattan** suma las diferencias tal cual: cada una pesa en proporción a su tamaño
-  - por eso, frente a la Manhattan, la euclídea aleja al que difiere mucho en una sola variable y acerca al que difiere un poco en todas
 
-- **Quién es «parecido» depende de las unidades**: las dos suman diferencias de variables distintas, y 1 euro de renta cuenta lo mismo que 1 año de edad
+- **«Parecido» depende de las unidades**: las dos suman diferencias de variables distintas (1 euro de renta = 1 año de edad)
   - decide casi sola la variable con los números más grandes
 
 - Un cliente nuevo tiene 40 años y 2.000 euros de renta. Dos clientes de la tienda son candidatos a vecino:
@@ -272,10 +292,10 @@ tibble(cliente = c("A", "B"), edad = c(40, 70), renta = c(1923, 2008)) |>
 - La distancia necesita las variables en la **misma escala**: se **estandarizan** todas, con `step_normalize()`
 
 - La distancia necesita **números**: las cualitativas pasan antes a dummies con `step_dummy()`, que también se estandarizan
-  - `educ` puede entrar como número de años o como categorías: como número, 12 años quedan más cerca de 14 que de 20; como categorías, 12 está a la misma distancia de 14 que de 20
+  - `educ` puede entrar como número de años o como categorías: como número, 12 años quedan más cerca de 14 que de 20; como categorías, la distancia entre dos niveles deja de depender de los años que los separan
   - aquí entra como número, porque el orden de los años importa
 
-- No hacen falta polinomios ni interacciones: la forma de la función sale de los datos
+- No hacen falta polinomios ni interacciones, porque kNN no supone forma funcional
 
 ```{r}
 #| eval: true
@@ -284,10 +304,7 @@ receta <- recipe(ventas ~ ., data = training(part)) |>
   step_normalize(all_numeric_predictors())
 ```
 
-- Como todo paso de la receta, `step_normalize()` aprende la media y la desviación típica solo del entrenamiento (Tema 07)
-
-- El motor `kknn` también [estandariza por su cuenta](Tema09anexo.html#kknn-escala), con el entrenamiento; la receta lo deja escrito y vale con cualquier motor
-  - lo que pasa sin estandarizar se ve en [kNN para toda la prueba con `dplyr`](Tema09anexo.html#knn-prueba)
+- Lo que pasa sin estandarizar se ve en [kNN para toda la prueba con `dplyr`](Tema09anexo.html#knn-prueba)
 
 :::
 
@@ -295,7 +312,7 @@ receta <- recipe(ventas ~ ., data = training(part)) |>
 - Para toda la prueba, con `mujer`, `edad` y `renta` y k = 10 (kNN con `dplyr` y `cross_join()`, verificado el 17-nov-2026): 1.287 de RMSE tal cual, con y sin `mujer` (la renta decide sola), y 462 estandarizando. Tal cual, el 53 % de los vecinos son del otro sexo; estandarizando, el 0 %. 1.287 es como predecir la media (la desviación típica del gasto es 1.316). Para comentarlo si sale la pregunta; no va en la transparencia.
 - Estandarizar es un supuesto (todas las variables importan igual), el razonable cuando no se sabe cuál importa más. Elegir las variables es la otra opción: «La maldición de la dimensionalidad».
 - Con `step_dummy(zona)` (referencia `pueblo`), pueblo, ciudad y capital son (0, 0), (1, 0) y (0, 1): distancias 1, 1 y √2 antes de estandarizar. Con `educ` en dummies, la distancia entre dos niveles no depende de los años que los separan; verificado el 17-nov-2026: con `educ` como factor el mejor k da 809 de RMSE de validación cruzada, frente a 586 con `educ` en años.
-- `kknn` también estandariza por su cuenta (`scale = TRUE`, con la desviación típica de entrenamiento): sin `step_normalize()` sale la misma curva. Lo descubre la práctica 1 (punto 2); el detalle, en el anexo, «Qué hace `kknn` con la escala», enlazado solo desde «kNN para toda la prueba con `dplyr`».
+- `kknn` también estandariza por su cuenta (`scale = TRUE`, con la desviación típica de entrenamiento): sin `step_normalize()` sale la misma curva. No va en la transparencia porque es la respuesta de la práctica 1 (punto 3); el detalle, en el anexo, «Qué hace `kknn` con la escala», enlazado solo desde «kNN para toda la prueba con `dplyr`».
 - En código ajeno: `step_scale()` seguido de `step_center()` hace lo mismo que `step_normalize()`; `step_dummy(one_hot = TRUE)` da una dummy por categoría; `all_numeric(), -all_outcomes()` es la forma antigua de `all_numeric_predictors()`.
 ::::
 
@@ -311,14 +328,16 @@ knn <- nearest_neighbor(neighbors = tune(),
        set_mode("regression")
 ```
 
-- Aquí el modelo lo definen la función `nearest_neighbor()`, el motor `kknn` y el modo, regresión o clasificación
+- Como en el Tema 07, el modelo lo definen la función, el motor y el modo: aquí, `nearest_neighbor()`, `kknn` y regresión o clasificación
 
 - Sus tres argumentos son hiperparámetros: cada uno se puede afinar con `tune()` o fijar en un valor
   - `neighbors`, el número de vecinos $k$
-  - `weight_func`, el peso de cada vecino en la media: `"rectangular"` da a todos el mismo (el kNN clásico); [otras funciones de peso](Tema09anexo.html#funciones-de-peso) dan más a los más cercanos
+  - `weight_func`, el peso de cada vecino en la media
+    - `"rectangular"` da a todos el mismo peso, el kNN clásico
+    - [otras funciones de peso](Tema09anexo.html#funciones-de-peso) dan más a los más cercanos
   - `dist_power`, la distancia: 2 es la euclídea y 1 la Manhattan
 
-- Lo habitual, y lo que se hace aquí, es fijar los pesos y la distancia, y afinar $k$
+- Aquí se fijan los pesos y la distancia, y se afina $k$
 
 :::
 
@@ -342,8 +361,13 @@ final_k   <- workflow(receta, knn) |>
              last_fit(part, metrics = metric_set(rmse, mae))
 ```
 
-- La rejilla es una tabla con una columna por hiperparámetro: aquí, los valores de $k$ escritos a mano, más apretados donde $k$ es pequeño y el modelo cambia más
+- La rejilla es una tabla con una columna por hiperparámetro
+  - aquí, los valores de $k$ escritos a mano, más apretados donde $k$ es pequeño y el modelo cambia más
   - otra opción es [`grid_regular()` en logaritmos de base 2](Tema09anexo.html#rejilla-log2)
+
+```{r}
+autoplot(ajuste_k) + scale_x_log10() + labs(x = "k (escala log)", y = "RMSE de VC")
+```
 
 :::: {.columns}
 ::: {.column width=55%}
@@ -351,8 +375,9 @@ final_k   <- workflow(receta, knn) |>
 ```{r}
 #| eval: true
 #| output: true
-#| fig-width: 4.3
-#| fig-height: 1.9
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 2.8
 autoplot(ajuste_k) + scale_x_log10() +
   labs(x = "k (escala log)", y = "RMSE de VC")
 ```
@@ -360,11 +385,9 @@ autoplot(ajuste_k) + scale_x_log10() +
 :::
 ::: {.column width=45%}
 
-- La U es el equilibrio entre sesgo y varianza
-  - con pocos vecinos domina la varianza
-  - con muchos domina el sesgo: la predicción se acerca a la media de todos
+- La U es el equilibrio entre sesgo y varianza de la curva con `edad`
 
-- El mínimo, **586**, con $k = 2$; con $k = 200$, 1.098
+- El RMSE mínimo es **586**, con $k = 2$; con $k = 200$ sube a 1.098
 
 :::
 ::::
@@ -382,32 +405,23 @@ autoplot(ajuste_k) + scale_x_log10() +
 
 ::: {style="font-size: 78%;"}
 
-- kNN no tiene coeficientes. La **importancia por permutación** (Tema 08) vale para cualquier modelo, y en kNN se calcula a mano:
+- kNN no tiene coeficientes, pero, como para cualquier modelo, se puede calcular (a mano) la **importancia por permutación** (Tema 08):
   1. se predice la prueba con el modelo ajustado y se mide el RMSE
   2. se baraja una variable en la prueba: se rompe su relación con el gasto sin tocar el modelo
   3. se vuelve a predecir y se mide cuánto sube el RMSE
   4. se repite con otras barajadas y se promedia la subida; y así con cada variable
-
-:::: {.columns}
-::: {.column width=42%}
 
 ```{r}
 #| eval: true
 ajustado <- extract_workflow(final_k)
 prueba   <- testing(part)
 set.seed(12345678)
-barajada <- prueba |>
-  mutate(renta = sample(renta))
-augment(ajustado, prueba) |>
-  rmse(ventas, .pred)
-augment(ajustado, barajada) |>
-  rmse(ventas, .pred)
+barajada <- prueba |> mutate(renta = sample(renta))
+augment(ajustado, prueba)   |> rmse(ventas, .pred)
+augment(ajustado, barajada) |> rmse(ventas, .pred)
 ```
 
 - [Las 20 barajadas de cada variable](Tema09anexo.html#importancia-knn), con el mismo código
-
-:::
-::: {.column width=58%}
 
 ```{r}
 #| eval: true
@@ -427,11 +441,15 @@ for (j in 1:6) {
 }
 ```
 
+:::: {.columns}
+::: {.column width=58%}
+
 ```{r}
 #| eval: true
 #| output: true
-#| fig-width: 4.2
-#| fig-height: 1.8
+#| echo: false
+#| fig-width: 5
+#| fig-height: 2.4
 tibble(variable = variables, imp = imp) |>
   mutate(variable = fct_reorder(variable, imp)) |>
   ggplot(aes(imp, variable)) +
@@ -439,7 +457,23 @@ tibble(variable = variables, imp = imp) |>
   labs(y = NULL, x = "sube el RMSE de prueba")
 ```
 
+:::
+::: {.column width=42%}
+
 - `mujer`, `renta` y `edad` suben el error; barajar las otras tres casi no lo cambia
+
+<details>
+<summary>Código del gráfico</summary>
+
+```{r}
+tibble(variable = variables, imp = imp) |>
+  mutate(variable = fct_reorder(variable, imp)) |>
+  ggplot(aes(imp, variable)) +
+  geom_col() + theme_minimal() +
+  labs(y = NULL, x = "sube el RMSE de prueba")
+```
+
+</details>
 
 :::
 ::::
@@ -529,43 +563,8 @@ final_c  <- workflow(receta_c, knn_c) |>
 
 ::::{.notes}
 - Verificado el 17-nov-2026 (10 bloques estratificados, 5 s): AUC de validación cruzada 0,541 (1), 0,556 (2), 0,584 (3), 0,608 (5), 0,611 (8), 0,612 (12), 0,626 (20), 0,626 (30), 0,641 (50), 0,678 (80), 0,692 (120), 0,699 (200, el mayor de la rejilla); errores estándar 0,013 a 0,027. `last_fit()` con k = 200: AUC 0,737 y exactitud 0,595. Con las 21 variables quedan 34 columnas tras las dummies.
-- Por qué hacen falta tantos vecinos lo pregunta la práctica 2 y lo explica la transparencia siguiente.
+- Por qué hacen falta tantos vecinos lo pregunta la práctica 2 y lo explica «La maldición de la dimensionalidad», justo después.
 - 200 es el último valor de la rejilla: lo trabaja la práctica 2 (punto 3). Comprobado el 18-nov-2026 (`notes/Tema09/rejilla-2026-11-18/`): con 250, 300, 350 y 400 vecinos, 0,681, 0,696, 0,653 y 0,653; con 430, 0,507. La curva da la vuelta y 200 sigue siendo el mejor.
-::::
-
-## La maldición de la dimensionalidad
-
-::: {style="font-size: 84%;"}
-
-- Cada variable que entra añade **distancia**; solo las que importan añaden **señal**
-  - con muchas variables, todos los clientes quedan lejos de todos, y el vecino más parecido deja de parecerse en lo que importa
-
-- En `churn`, con las variables estandarizadas, la distancia media de un cliente de prueba a los de entrenamiento:
-
-::: {style="width: 70%;"}
-
-| columnas | a su vecino más cercano | a todos, en media |
-|---:|---:|---:|
-| 3 | 0,18 | 2,25 |
-| 8 | 1,28 | 3,84 |
-| 34 | 4,95 | 8,14 |
-
-:::
-
-- Con las 34 columnas, el vecino más cercano está a más de la mitad de la distancia media: casi tan lejos como cualquiera
-
-- kNN empeora deprisa con variables que no importan: con muchas variables y pocas observaciones por variable, un modelo con forma funcional suele ganar
-  - qué variables entran se decide comparando conjuntos por validación cruzada, como en la práctica 1 con `mujer`, `edad` y `renta`
-
-- En kNN, toda variable que entra cuenta en la distancia; en un árbol solo cuentan las variables por las que corta, y elige las que más reducen el error
-
-:::
-
-::::{.notes}
-- Medido el 17-nov-2026 en `churn` (receta con todas las dummies y `step_normalize()`; columnas por orden de importancia del bosque: `satisfaccion`, `minutos_uso_mes`, `num_funciones_usadas`, `precio_mensual`, ..., y después las dummies). Distancia euclídea de cada uno de los 121 clientes de prueba a los 479 de entrenamiento, promediada. Con 1 columna, 0,00 y 1,14 (`satisfaccion` toma cinco valores: empates); con 12, 2,10 y 4,74.
-- ISLR 2.ª ed. §3.5 (pp. 115-116 y figura 3.20): con variables de ruido el error de kNN se multiplica por más de diez mientras el de la regresión lineal apenas sube; «spreading 50 observations over p = 20 dimensions results in a phenomenon in which a given observation has no nearby neighbors—this is the so-called curse of dimensionality»; «parametric methods will tend to outperform non-parametric approaches when there is a small number of observations per predictor».
-- ESL §2.5: para mantener la densidad de datos, el tamaño muestral crece exponencialmente con $p$. Árboles: es el mecanismo de la partición binaria recursiva del Tema 08; ESL tabla 10.1 («robustness to irrelevant inputs», buena en árboles y mala en kNN) sin comprobar en el libro, que no hay en local.
-- El LASSO como guía para elegir las variables de kNN: del legado, «puede no ser informativo sobre la elección de variables para este algoritmo», porque es lineal y puede dejar fuera una variable que solo importa de forma no lineal.
 ::::
 
 ## PRÁCTICA en clase (2): a quién vigilar, con vecinos
@@ -608,6 +607,76 @@ Trampa anti-IA: `dist_power = 3`; huella en el panel: `dist_power\s*=\s*3`. -->
 ::: {.callout-note}
 **Ahora el ejercicio: entrega 2, apartados a) a d).**
 :::
+
+## La maldición de la dimensionalidad
+
+::: {style="font-size: 82%;"}
+
+- Cada variable que entra añade **distancia**; solo las que importan añaden **señal**
+  - con muchas variables, todos los clientes quedan lejos de todos, y el vecino más parecido deja de parecerse en lo que importa
+
+- En `churn`, la distancia media de un cliente de prueba a los de entrenamiento:
+
+:::: {.columns}
+::: {.column width=50%}
+
+| columnas | a su vecino más cercano | a todos, en media |
+|---:|---:|---:|
+| 3 | 0,18 | 2,25 |
+| 8 | 1,28 | 3,84 |
+| 34 | 4,95 | 8,14 |
+
+:::
+::: {.column width=50%}
+
+<details>
+<summary>Código de la tabla</summary>
+
+```{r}
+prep_c <- prep(receta_c)
+X_ent  <- bake(prep_c, new_data = NULL) |> select(-churn)
+X_pru  <- bake(prep_c, new_data = testing(part_c)) |> select(-churn)
+orden  <- c("satisfaccion", "minutos_uso_mes", "num_funciones_usadas", "precio_mensual",
+            "tiempo_respuesta_avg", "pagos_fallidos", "logins_mes", "meses_antiguedad")
+n_pru  <- nrow(X_pru)
+for (p in c(3, 8, 34)) {
+  cols <- if (p == 34) names(X_ent) else orden[1:p]
+  # dist(): distancias euclídeas entre todas las filas; nos quedamos con prueba frente a entrenamiento
+  D <- as.matrix(dist(rbind(X_pru[cols], X_ent[cols])))[1:n_pru, -(1:n_pru)]
+  print(c(columnas = p, vecino = mean(apply(D, 1, min)), media = mean(D)))
+}
+```
+
+</details>
+
+- Con las 34 columnas, el vecino más cercano está al 61 % de la distancia media; con 3 columnas, al 8 %
+
+:::
+::::
+
+- En kNN todas las variables cuentan en la distancia, y empeora deprisa con las que no importan
+  - con muchas variables y pocas observaciones por variable, un modelo paramétrico puede ganar
+  - en un árbol solo cuentan las variables por las que corta, y elige las que más reducen el error
+
+- Elegir con $p$ variables implica probar $2^p$ conjuntos $\Rightarrow$ la **selección paso a paso hacia delante** es un algoritmo **voraz** que recorre solo una parte
+  - se empieza sin variables y se van añadiendo de una en una, eligiendo en cada paso la que más baja el error de validación cruzada, hasta que añadir una no lo baje
+
+- La práctica 1 (punto 4) comparaba dos de esos conjuntos: las seis variables y `mujer`, `edad` y `renta`
+
+:::
+
+::::{.notes}
+- Medido el 17-nov-2026 en `churn` (receta con todas las dummies y `step_normalize()`; columnas por orden de importancia del bosque: `satisfaccion`, `minutos_uso_mes`, `num_funciones_usadas`, `precio_mensual`, ..., y después las dummies). Distancia euclídea de cada uno de los 121 clientes de prueba a los 479 de entrenamiento, promediada. Con 1 columna, 0,00 y 1,14 (`satisfaccion` toma cinco valores: empates); con 12, 2,10 y 4,74.
+- ISLR 2.ª ed. §3.5 (pp. 109-110 y figura 3.20; paginación del PDF de `0books/`): con variables de ruido el error de kNN se multiplica por más de diez mientras el de la regresión lineal apenas sube; «spreading 50 observations over p = 20 dimensions results in a phenomenon in which a given observation has no nearby neighbors—this is the so-called curse of dimensionality»; «parametric methods will tend to outperform non-parametric approaches when there is a small number of observations per predictor».
+- ESL §2.5: para mantener la densidad de datos, el tamaño muestral crece exponencialmente con $p$. Árboles: es el mecanismo de la partición binaria recursiva del Tema 08; ESL tabla 10.1, p. 351: «Ability to deal with irrelevant inputs», «good» en árboles y «poor» en kNN (comprobado el 1-dic-2026). ESL p. 23: «the sampling density is proportional to N^{1/p}».
+- Selección paso a paso hacia delante (*forward stepwise selection*), verificada el 1-dic-2026. ISLR 2.ª ed. §6.1.2, algoritmo 6.2 (p. 230): se parte del modelo sin variables y se añade cada vez la que más mejora; ajusta «a total of 1 + p(p + 1)/2 models», 22 con las seis variables de `tienda` frente a $2^6 = 64$, y 211 frente a 1.048.576 con $p = 20$. Es el máximo, llegando hasta el final; con diez bloques cada modelo son diez ajustes.
+- ISLR elige dentro de cada paso por SCR y deja la validación cruzada para el tamaño. Con kNN cada paso se evalúa por validación cruzada (con $k = 1$ el error de entrenamiento es cero), como en `SequentialFeatureSelector` de scikit-learn (guía §1.13.5): «we initially start with zero features and find the one feature that maximizes a cross-validated score». Su ejemplo usa kNN, y «SFS however works with any model» (ejemplo «Model-based and sequential feature selection»). Es un método envolvente (*wrapper*): Kohavi y John (1997), *Artificial Intelligence* 97, 273-324, sin abrir.
+- Es voraz, como la partición del árbol (Tema 08). ISLR p. 230: «it is not guaranteed to find the best possible model out of all $2^p$ models»; ESL §3.3.2 (p. 58): «a greedy algorithm, producing a nested sequence of models». La parada «cuando ninguna lo baja» es la de scikit-learn (`tol`); ISLR llega hasta el final y elige el mejor de los $p + 1$ modelos, porque dos variables pueden ayudar solo juntas.
+- El error de validación cruzada del conjunto elegido es optimista, porque se ha usado para elegirlo: el resultado se evalúa en la prueba. ESL §7.10.2 (pp. 245-247): «cross-validation must be applied to the entire sequence of modeling steps»; ISLR §6.5.1 (p. 271).
+- El algoritmo, paso a paso: (1) se empieza sin ninguna variable y se prueba cada una por separado; (2) se añade la que más baja el error de validación cruzada, y se repite con las que quedan; (3) se para cuando ninguna de las que quedan lo baja. Vale con cualquier modelo y puede no dar el mejor conjunto (ver las citas de arriba). Los $2^p$ conjuntos son los $2^k$ del Tema 06 (allí $k$ era el número de variables).
+- Se cuenta el procedimiento; no se ejecuta con los datos del curso.
+- El LASSO como guía para elegir las variables de kNN: del legado, «puede no ser informativo sobre la elección de variables para este algoritmo», porque es lineal y puede dejar fuera una variable que solo importa de forma no lineal.
+::::
 
 ## kNN frente a los demás modelos
 
@@ -666,299 +735,116 @@ receta_imp <- recipe(ventas ~ ., data = training(part)) |>
 
 ## Naive Bayes: clasificar con el teorema de Bayes
 
-::: {style="font-size: 88%;"}
+::: {style="font-size: 86%;"}
 
 - Para clasificar hace falta $\Pr(y = k \mid \mathbf{x})$, la probabilidad de cada clase dadas las $X$, y se elige la mayor
-  - el logit la escribe con una forma funcional; Naive Bayes la calcula con el **teorema de Bayes**:
+  - el logit la escribe con una forma funcional; Naive Bayes la calcula con el **teorema de Bayes**
   $$
-  \small \Pr(y = k \mid \mathbf{x}) = \frac{\Pr(\mathbf{x} \mid y = k)\,\Pr(y = k)}{\Pr(\mathbf{x})}
+  \small \Pr(y = k \mid \mathbf{x}) = \frac{\Pr(\mathbf{x} \mid y = k) \, \Pr(y = k)}{\Pr(\mathbf{x})}
   $$
-  - $\Pr(y = k)$ es la proporción de cada clase, y $\Pr(\mathbf{x})$ es igual para todas: no cambia cuál es la más probable
+  - $\Pr(y = k)$ es la proporción de la clase $k$, y $\Pr(\mathbf{x} \mid y = k)$, la distribución de las $X$ en esa clase
 
-- Con muchas $X$, $\Pr(\mathbf{x} \mid y = k)$ es su distribución **conjunta** en cada clase: con pocos datos no se estima
-
-- El supuesto **ingenuo** (*naive*) es que las $X$ son independientes dentro de cada clase:
+- El supuesto **ingenuo** (*naive*): las $X$ son independientes dentro de cada clase
   $$
   \small \Pr(\mathbf{x} \mid y = k) = \Pr(x_1 \mid y = k) \times \Pr(x_2 \mid y = k) \times \cdots \times \Pr(x_p \mid y = k)
   $$
   - basta estimar, en cada clase, **cada variable por separado**: proporciones o una densidad
+
+- **Por qué usarlo**: estimar $p$ distribuciones de una variable es más fácil que una de $p$ variables, así que aprende con pocos datos y muchas variables
+- **Qué pierde**: cuenta dos veces lo que dicen dos variables parecidas, y sus probabilidades son poco fiables, aunque acierta bastante la clase (basta con que la correcta quede la primera)
+- [Código del proceso de ajuste](Tema09anexo.html#nb-codigo) (la misma secuencia de siempre) con preprocesado: las cualitativas entran como factores, sin dummies, y no hace falta estandarizar
 
 :::
 
 ::::{.notes}
 - ISLR 2.ª ed. §4.4.4, ecuación (4.29) y siguientes. Del legado (`legacy2025-26/Tema09.qmd`): el teorema de Bayes con el ejemplo del censo y el supuesto «condicionalmente independientes (poco realista = naive)».
 - Ejemplo para la pizarra, con una variable: la probabilidad de abandonar de un cliente insatisfecho sale de la proporción de insatisfechos entre los que abandonan, la proporción de abandonos y la de insatisfechos.
+- No hace falta estandarizar: cada variable se estima por separado, y el ancho del núcleo es proporcional a su desviación típica. Comprobado el 30-nov-2026: con `smoothness = 1`, AUC de prueba 0,722 con y sin `step_normalize()`. Con dos copias más de `satisfaccion`, 0,788; el logit no cambia (0,747): cuenta tres veces lo mismo (`notes/Tema09/cifras-2026-11-30/t09_comprobaciones.out`).
+- ESL §6.6.3, pp. 210-211: «especially appropriate when the dimension p of the feature space is high». Domingos y Pazzani (1997, *Machine Learning* 29): óptimo para clasificar «even when this assumption is violated by a wide margin»; sus probabilidades, no.
+- En `churn`, afinado: AUC de prueba 0,705 (DNI 12345678).
 ::::
 
-## Naive Bayes: por qué usarlo y cómo
+## Máquinas de vectores soporte (SVM)
 
-::: {style="font-size: 85%;"}
-
-- **Por qué usarlo**: estimar $p$ distribuciones de una variable es más fácil que una de $p$ variables
-  - menos varianza a cambio de algo de sesgo: aprende con pocos datos y muchas variables
-- **Qué pierde**: cuenta dos veces lo que dicen dos variables parecidas, y sus probabilidades son poco fiables
-- Aun así acierta la clase a menudo, porque basta con que la correcta quede la primera
-- Es un [clasificador generativo](Tema09anexo.html#generativo), como el [análisis discriminante lineal](Tema09anexo.html#lda)
-
-```{r}
-#| eval: true
-#| message: false
-#| warning: false
-library(discrim)
-receta_nb  <- recipe(churn ~ ., data = training(part_c))
-
-nb         <- naive_Bayes(smoothness = tune(), Laplace = 1) |>
-              set_engine("naivebayes")
-
-rejilla_nb <- grid_regular(smoothness(range = c(0.5, 4)), levels = 8)
-ajuste_nb  <- tune_grid(workflow(receta_nb, nb), resamples = bloques_c,
-                        grid = rejilla_nb, metrics = metric_set(roc_auc))
-```
-
-- Las cualitativas entran como factores, sin dummies: se estiman sus proporciones en cada clase
-- `smoothness`: el ancho con que se [estima la densidad](Tema09anexo.html#nb-densidad) de cada numérica
-- `Laplace`: una [corrección](Tema09anexo.html#nb-laplace) para las categorías que no aparecen en una clase
-- El resto es lo de siempre: `select_best()`, `finalize_workflow()` y `last_fit()`
-
-:::
-
-::::{.notes}
-- Verificado el 30-nov-2026 (`notes/Tema09/cifras-2026-11-30/t09_otros.R` y `.out`, DNI 12345678): AUC de VC 0,674 (0,5), 0,690 (1), 0,704 (1,5), 0,714 (2), 0,717 (2,5 y 3), 0,706 (3,5), 0,694 (4); errores estándar 0,016 a 0,023. Prueba con el mejor: AUC 0,705, exactitud 0,612.
-- Que no haga falta estandarizar lo descubren en la práctica 3: por eso la transparencia no lo dice.
-- ESL §6.6.3, pp. 210-211: «especially appropriate when the dimension p of the feature space is high»; «may be able to withstand considerable bias for the savings in variance». Domingos y Pazzani (1997, *Machine Learning* 29): óptimo para clasificar «even when this assumption is violated by a wide margin»; sus probabilidades, no. Ng y Jordan (2002, NIPS 14), con Naive Bayes discreto o normal: con muchos datos el logit tiene menor error.
-- Motor `naivebayes` (documentación de `naive_bayes()` y de parsnip): `smoothness` pasa a `adjust`, el multiplicador del ancho de banda de `density()`, con `usekernel = TRUE`; `Laplace` pasa a `laplace` (suavizado aditivo; 0 por defecto). Con el motor `klaR`, `smoothness` es otra cosa. En `churn` ninguna categoría queda vacía en una clase (la celda menor tiene 13 clientes): `Laplace = 0` da 0,720 de AUC de prueba y `Laplace = 1`, 0,722 (`t09_comprobaciones.out`).
-::::
-
-## Máquinas de vectores soporte (SVM): el margen
-
-::: {style="font-size: 82%;"}
+::: {style="font-size: 84%;"}
 
 :::: {.columns}
 ::: {.column width=50%}
-![](figure/SVM_hiper.png){width=80% fig-align="center"}
+![](figure/SVM_hiper.png){width=58% fig-align="center"}
 :::
 ::: {.column width=50%}
-![](figure/SVM_margin.png){width=80% fig-align="center"}
+![](figure/SVM_margin.png){width=58% fig-align="center"}
 :::
 ::::
 
-- Clasifica con una frontera, un **hiperplano** $\beta_0 + \beta_1 X_1 + \dots + \beta_p X_p = 0$: con dos variables, una recta
-  - de todas las que separan las clases, elige la de mayor **margen**, la distancia a los puntos más cercanos
-  - esos puntos son los **vectores soporte**: solo ellos deciden la frontera
-
-- Cuando las clases se solapan, se admiten puntos al otro lado del margen, a un precio: `cost`
-
-:::
-
-::::{.notes}
-- Figuras y texto del legado (`legacy2025-26/Tema09.qmd`, «SVM»). ISLR 2.ª ed. §9.1 a §9.3: hiperplano separador, clasificador de margen máximo y *support vector classifier*.
-::::
-
-## SVM: fronteras curvas con un kernel
-
-::: {style="font-size: 77%;"}
-
-- Las clases rara vez se separan con una recta: un **kernel** curva la frontera
-  - es como buscar una frontera plana con más variables, [transformaciones de las originales](Tema09anexo.html#svm-kernel)
-- La SVM clasifica por el parecido con los vectores soporte, que mide el kernel
-  - el radial, $K(\mathbf{x}, \mathbf{x}_i) = e^{-\sigma \lVert \mathbf{x} - \mathbf{x}_i \rVert^2}$, vale 1 si son iguales y cae con la distancia: pesan más los cercanos, como en kNN
-- **Por qué usarla**: modeliza relaciones no lineales (la frontera curva) sin escribir polinomios ni interacciones
+- Clasifica con una frontera, un **hiperplano**: con dos variables, una recta
+  - de todas las que separan las clases, elige la de mayor **margen** con los puntos más cercanos (los **vectores soporte**)
+  - si las clases se solapan, admite puntos al otro lado del margen, a un precio (`cost`)
+- Un **kernel** curva la frontera: equivale a buscar una frontera plana con muchas transformaciones de las $X$
+- **Por qué usarla**: modeliza relaciones no lineales sin escribir polinomios ni interacciones
 - **Qué pierde**: no da probabilidades directas y es lenta con muchos datos
-
-```{r}
-#| eval: true
-#| message: false
-#| warning: false
-svm         <- svm_rbf(cost = tune(), rbf_sigma = tune()) |>
-               set_engine("kernlab") |>
-               set_mode("classification")
-
-rejilla_svm <- grid_space_filling(cost(range = c(-2, 6)), rbf_sigma(range = c(-4, 0)),
-                                  size = 20)          # cost de 2^-2 a 2^6; rbf_sigma de 10^-4 a 1
-set.seed(12345678)   # las probabilidades de kernlab salen de una VC interna
-ajuste_svm  <- tune_grid(workflow(receta_c, svm), resamples = bloques_c,
-                         grid = rejilla_svm, metrics = metric_set(roc_auc))
-```
-
-- Preprocesado: dummies y estandarizar, porque el kernel usa distancias, como kNN
-- `cost`: el [precio de cada punto](Tema09anexo.html#svm-coste) dentro del margen o al otro lado; alto, sobreajusta
-- `rbf_sigma`: el $\sigma$ del kernel radial; con $\sigma$ alto, solo se parecen los muy cercanos (otro kernel, otros hiperparámetros)
-- El mejor `cost` depende de `rbf_sigma`, así que se afinan a la vez con `grid_space_filling()`
-  - sus 20 puntos tienen 20 valores distintos de cada uno; una rejilla regular de 25, solo 5
-- El resto es lo de siempre
+- [Código del proceso de ajuste](Tema09anexo.html#svm-codigo) (la misma secuencia de siempre) con preprocesado: dummies y estandarizar, porque el kernel usa distancias, como kNN
 
 :::
 
 ::::{.notes}
-- Para explicar «por qué usarla»: en un logit la frontera es $\beta_0 + \beta_1 X_1 + \beta_2 X_2 = 0$, una recta, porque la probabilidad depende de las $X$ a través de una combinación lineal. Para que la frontera sea curva hay que añadir columnas ($X_1^2$, $X_1 X_2$...) y decidir cuáles. Una frontera curva quiere decir que la clase depende de las $X$ de forma no lineal: por ejemplo, abandonan los clientes que usan muy poco el servicio y también los que lo usan muchísimo, o la satisfacción importa más con un precio alto. La SVM con kernel radial llega a esa frontera sin que nadie escriba esas columnas: el kernel equivale a trabajar con muchas transformaciones de las $X$ (ISLR 2.ª ed. §9.3.1: ampliar las variables con polinomios da fronteras no lineales; §9.3.2: el kernel lo hace sin crearlas).
-- Documentación de `kernlab::ksvm()`, `prob.model`: las probabilidades salen de una sigmoide ajustada a los valores de decisión, con datos de una validación cruzada interna (por eso `set.seed()`).
-- Verificado el 30-nov-2026 (`notes/Tema09/cifras-2026-11-30/t09_espacio.R` y `.out`): mejor AUC de VC 0,739 con `cost` 11,1 y `rbf_sigma` 0,003; 0,724 a 0,732 con `rbf_sigma` hasta 0,02; cae a 0,63 con 0,14 y a 0,50 con 0,38 o más (cada cliente solo se parece a sí mismo). Prueba: AUC 0,735, exactitud 0,669. Con la rejilla regular de 5 × 5 salía 0,737 en VC y en prueba. `kernlab` avisa a veces de «maximum number of iterations reached» con `cost` alto; no cambia el resultado.
-- `grid_space_filling()` solo había salido en las notas del Tema 07 y del Tema 08 («lo estricto es afinar los tres a la vez»): aquí se usa porque son dos hiperparámetros que dependen uno del otro (ESL fig. 12.6: el mejor C depende de la escala del kernel). Sus `size` puntos tienen valores distintos en cada eje; con la misma rejilla para todos (no depende de la semilla).
-- Kernel radial de `kernlab` (`rbfdot`): $k(x, x') = \exp(-\sigma \lVert x - x' \rVert^2)$; el polinómico (`svm_poly()`) tiene `degree` y `scale_factor`. ISLR 2.ª ed. §9.3 y §9.5. HOML §14.6: «SVMs only produce predicted class labels»; lentas con muchas filas.
+- Figuras y texto del legado (`legacy2025-26/Tema09.qmd`, «SVM»). ISLR 2.ª ed. §9.1 a §9.3: hiperplano separador, margen máximo y *support vector classifier*; §9.3.1: ampliar las variables con polinomios da fronteras no lineales; §9.3.2: el kernel lo hace sin crearlas. HOML §14.6: «SVMs only produce predicted class labels»; lentas con muchas filas.
+- Para explicar «por qué usarla»: en un logit la frontera es una recta, porque la probabilidad depende de una combinación lineal de las $X$; para curvarla hay que añadir columnas ($X_1^2$, $X_1 X_2$...) y decidir cuáles. Ejemplo: abandonan los que usan muy poco el servicio y también los que lo usan muchísimo.
+- En `churn`, afinada: AUC de prueba 0,735 (DNI 12345678).
 ::::
 
-## Redes neuronales: un logit es una red
-
-::: {style="font-size: 78%;"}
-
-:::: {.columns}
-::: {.column width=45%}
-![](figure/Red_logistic.png){width=70% fig-align="center"}
-:::
-::: {.column width=55%}
-![](figure/Redes_nodosControl.png){width=78% fig-align="center"}
-:::
-::::
-
-- Un logit, dibujado, es un nodo: recibe las variables, las combina con pesos ($W_i$, los $\beta$) y aplica una función no lineal ($f$, la $\Lambda$)
-
-- Una **red neuronal** combina nodos así
-  - cada nodo de la capa **oculta** combina las entradas con sus pesos y aplica la función no lineal (la **activación**): como un logit
-  - la salida combina los nodos ocultos: es un modelo cuyas variables las construye la propia red
-  - con varias capas ocultas es el **aprendizaje profundo** (*deep learning*)
-
-- Los pesos se estiman minimizando el error por pasos, dando vueltas sobre los datos (descenso del gradiente o métodos parecidos)
-
-:::
-
-::::{.notes}
-- Figuras y orden del legado (`legacy2025-26/Tema09.qmd`, «Redes neuronales»: nodos, perceptrón y «similar a una regresión logística»). Mullainathan y Spiess (2017, JEP), p. 94: «a layered hierarchy of logit regressions». ISLR 2.ª ed. §10.1: una capa oculta, activaciones y la salida como combinación lineal de las activaciones. Los nodos de sesgo (*bias*) de la figura son las constantes.
-::::
-
-## Redes neuronales: por qué usarlas y cómo
-
-::: {style="font-size: 78%;"}
-
-- **Por qué usarlas**: combinando transformaciones no lineales, con pocos nodos sale una función muy no lineal
-  - con dos nodos, la suma de sus transformaciones ya puede dar una [interacción, $X_1 X_2$](Tema09anexo.html#red-interaccion)
-  - con varias capas se **encadenan**: cada capa transforma la anterior, y las formas posibles crecen mucho más deprisa
-- **Qué pierden**: piden muchos datos y afinado, no se leen, y en tablas medianas les suelen ganar bosques y boosting
-  - se observa en la práctica: salen demasiado suaves y les afectan más las variables que no importan
-
-```{r}
-#| eval: true
-#| message: false
-#| warning: false
-red         <- mlp(hidden_units = tune(), penalty = tune(), epochs = 500) |>
-               set_engine("nnet") |>
-               set_mode("regression")
-
-rejilla_red <- grid_space_filling(hidden_units(range = c(2, 10)),
-                                  penalty(range = c(-2, 2)), size = 20)  # penalty de 0,01 a 100
-set.seed(12345678)                                    # los pesos empiezan al azar
-ajuste_red  <- tune_grid(workflow(receta, red), resamples = bloques,
-                         grid = rejilla_red, metrics = metric_set(rmse))
-```
-
-- Preprocesado: dummies, porque los pesos multiplican números, y estandarizar, para que la penalización trate igual a todos los pesos, como en ridge
-  - sin polinomios ni interacciones: la no linealidad la pone la red
-- `hidden_units`: los nodos de la capa oculta; `nnet` tiene una sola capa, y el motor `brulee` admite varias
-- `penalty`: penaliza el tamaño de los pesos, como ridge (Tema 06)
-- `epochs`: el máximo de vueltas de la estimación sobre los datos; parar antes regulariza
-  - las capas son la forma del modelo, y `epochs`, cuánto dura su estimación; el resto es lo de siempre
-
-:::
-
-::::{.notes}
-- Verificado el 30-nov-2026 (`notes/Tema09/cifras-2026-11-30/t09_espacio.R` y `.out`, `tienda`): mejor RMSE de VC 582 con 8 nodos y `penalty` 3,4 (error estándar 29); 591 con 6 y 0,04; el peor, 792. Prueba: 660, peor que la VC: con 323 clientes la red es inestable. Con la rejilla regular 3 × 5: 587 en VC y 579 en prueba.
-- Para explicar «por qué usarlas»: cada nodo oculto calcula una combinación lineal de las $X$ y le aplica la activación $g$, que es no lineal; la salida suma esos nodos con pesos. Si $g$ fuera lineal, la suma de combinaciones lineales sería otra combinación lineal y la red sería una regresión lineal: la no linealidad la pone $g$. Con $g$ no lineal, sumar unas pocas transformaciones ya da formas que una regresión lineal solo tiene si se escriben a mano (el ejemplo del anexo saca $X_1 X_2$ con dos nodos), y con nodos suficientes una capa aproxima cualquier función continua. En la tienda o en `churn` eso es que la red encuentra por su cuenta curvas e interacciones que en el Tema 07 había que escribir en la fórmula.
-- ISLR 2.ª ed. §10.1, ecuación (10.8): con dos nodos y la activación $g(z) = z^2$, «the sum of two nonlinear transformations of linear functions can give us an interaction»; con la logística sale aproximada. Montúfar, Pascanu, Cho y Bengio (2014, NeurIPS): el número de regiones lineales que puede representar una red crece exponencialmente con el número de capas. Teorema de aproximación universal (Cybenko, 1989; Hornik, 1991; Wikipedia, «Universal approximation theorem»): una red con una sola capa oculta y una activación no polinómica aproxima cualquier función continua, con nodos suficientes. Lo que da la no linealidad es la activación: combinar transformaciones lineales da otra lineal. ISLR §10.6: con Hitters una red rinde como el lineal y el LASSO. Grinsztajn, Oyallon y Varoquaux (2022, NeurIPS, arXiv 2207.08815) es un resultado empírico, sin causa de diseño: «tree-based models remain state-of-the-art on medium-sized data»; sus hallazgos 1 y 2: «NNs are biased to overly smooth solutions» y «Uninformative features affect more MLP-like NNs» (el 3: las redes son invariantes a rotaciones y los datos tabulares no). No lo atribuyen al sobreajuste.
-- ESL §11.5.3: estandarizar las entradas «ensures all inputs are treated equally in the regularization process» y en los valores de partida; §11.5.2: el *weight decay* es «analogous to ridge regression» y la parada temprana regulariza.
-- `nnet` es «software for feed-forward neural networks with a single hidden layer»; `epochs` pasa a `maxit`, el máximo de iteraciones del optimizador (BFGS de `optim()`; para antes si converge), y cada iteración usa todos los datos. Motores de `mlp()` en parsnip: `nnet` y `keras` («a single layer, feed-forward neural network») tienen una capa; `brulee_two_layer`, dos; `brulee` (no instalado, necesita `torch`), las que se quieran: «If a vector of integers, the model will have `length(hidden_units)` layers» (brulee.tidymodels.org, `brulee_mlp()`).
-::::
-
-## Agregar modelos
+## Redes neuronales
 
 ::: {style="font-size: 80%;"}
 
-- Bagging y boosting (Tema 08) combinan muchos ajustes de un mismo **aprendiz**, y el árbol es solo el habitual
-  - el **bagging** promedia ajustes sobre remuestras y quita **varianza**: sirve con aprendices inestables, como los árboles y las redes; con uno estable, como el lineal, no aporta
-  - el **boosting** suma ajustes pequeños a los residuos y quita **sesgo**: sirve con cualquier aprendiz débil
+:::: {.columns}
+::: {.column width=45%}
+![](figure/Red_logistic.png){width=62% fig-align="center"}
+:::
+::: {.column width=55%}
+![](figure/Redes_nodosControl.png){width=70% fig-align="center"}
+:::
+::::
 
-- En `tidymodels`, el bagging de una red está en el paquete `baguette` (`bag_mlp()`), que no usaremos
-- El boosting de un modelo lineal está en `xgboost`: es otra forma de regularizar el modelo lineal del Tema 07, y se explica, con su código, en el [anexo](Tema09anexo.html#boosting-lineal)
+- Un logit, dibujado, es un nodo: combina las variables con pesos (los $\beta$) y aplica una función no lineal (la $\Lambda$)
+- Una **red neuronal** combina nodos así: cada nodo de la capa **oculta** es como un logit, y la salida combina los nodos ocultos
+  - con varias capas ocultas es el **aprendizaje profundo** (*deep learning*)
+- **Por qué usarlas**: combinando transformaciones no lineales, con pocos nodos sale una función muy no lineal
+- **Qué pierden**: piden muchos datos y afinado, no se leen, y en tablas medianas les suelen ganar bosques y boosting
+- [Código del proceso de ajuste](Tema09anexo.html#red-codigo) (la misma secuencia de siempre) con preprocesado: dummies y estandarizar, para que la penalización de los pesos los trate a todos igual, como en ridge
 
 :::
 
 ::::{.notes}
-- Breiman (1996, «Bagging predictors», *Machine Learning* 24, §6.3) pone los vecinos más cercanos como método estable que el bagging no mejora; aquí no se dice para no chocar con la varianza de kNN con $k$ pequeño. ISLR 2.ª ed. §8.2; ESL §8.7, cap. 10 y §16.2.
-- Para qué sirve esta transparencia: ver que bagging y boosting son recetas generales, que valen con aprendices distintos del árbol. El boosting lineal, con código y cifras, está en el anexo. `baguette` (baguette.tidymodels.org: «efficient functions for bagging») tiene `bag_mlp()` (motor `nnet`), `bag_tree()` y `bag_mars()`; no está instalado y no se ejecuta en el curso.
-- El *stacking* combina modelos distintos con pesos elegidos por validación cruzada (paquete `stacks`, no instalado): se cuenta de palabra si sale.
+- Figuras y orden del legado (`legacy2025-26/Tema09.qmd`, «Redes neuronales»). Mullainathan y Spiess (2017, JEP), p. 94: «a layered hierarchy of logit regressions». ISLR 2.ª ed. §10.1.
+- La no linealidad la pone la activación: si fuera lineal, la suma de combinaciones lineales sería otra combinación lineal y la red sería una regresión lineal. ISLR §10.1, ecuación (10.8): dos nodos ya pueden dar una interacción $X_1 X_2$. Teorema de aproximación universal (Cybenko, 1989; Hornik, 1991): con una capa oculta y nodos suficientes, cualquier función continua.
+- Grinsztajn, Oyallon y Varoquaux (2022, NeurIPS): «tree-based models remain state-of-the-art on medium-sized data»; las redes salen demasiado suaves y les afectan más las variables que no importan. ESL §11.5.3: estandarizar «ensures all inputs are treated equally in the regularization process».
+- En la tienda, afinada: RMSE de prueba 660 (DNI 12345678), peor que el LASSO (340).
 ::::
 
 ## Cada método, cuándo
 
 ::: {style="font-size: 82%;"}
 
-| Método | Por qué usarlo | Qué pierde | Hiperparámetros |
-|-----|-------|-------|-----|
-| LASSO | predice bien con muchas variables y elige cuáles entran | la forma funcional (polinomios, interacciones) hay que escribirla | $\lambda$ |
-| Árbol podado | una regla fácil de explicar | es inestable y predice peor | coste de complejidad |
-| Bosque, boosting | encuentran interacciones y umbrales sin escribirlos | no hay un único modelo que leer | `mtry`; `trees`, `learn_rate`, `tree_depth` |
-| kNN | predice por comparables, sin forma funcional | empeora con muchas variables y con las que no importan | $k$ |
-| Naive Bayes | aprende con pocos datos y muchas variables | probabilidades poco fiables | `smoothness`, `Laplace` |
-| SVM | relaciones no lineales sin escribirlas | sin probabilidades directas; lenta con muchos datos | `cost`, `rbf_sigma` |
-| Red neuronal | funciones muy no lineales con pocos nodos | muchos datos y ajuste; no se lee | `hidden_units`, `penalty`, `epochs` |
+| Método | Por qué usarlo | Qué pierde |
+|------|---------|--------|
+| LASSO | predice bien con muchas variables y elige cuáles entran | la forma funcional (polinomios, interacciones) hay que escribirla |
+| Árbol podado | una regla fácil de explicar | es inestable y predice peor |
+| Bosque, boosting | encuentran interacciones y umbrales sin escribirlos | no hay un único modelo que leer |
+| kNN | predice por comparables, sin forma funcional | empeora con muchas variables y con las que no importan |
+| Naive Bayes | aprende con pocos datos y muchas variables | probabilidades poco fiables |
+| SVM | relaciones no lineales sin escribirlas | sin probabilidades directas; lenta con muchos datos |
+| Red neuronal | funciones muy no lineales con pocos nodos | muchos datos y afinado; no se lee |
 
+- Ninguno gana siempre: depende de los datos, y se elige comparando en validación cruzada
+- **Bagging y boosting** (Tema 08) se aplican a cualquiera de estos aprendices, no solo a árboles
+  - bagging reduce la varianza de los inestables (árboles, redes); boosting, el sesgo de los débiles
 - [Los mismos modelos en Python](Tema09anexo.html#python), con scikit-learn
 
 :::
 
 ::::{.notes}
-- En prueba (30-nov-2026): Naive Bayes 0,705 y SVM 0,735 de AUC en `churn`; red 660 de RMSE en la tienda; el boosting da 0,785 y el LASSO 340. Para comentarlo de palabra si sale.
+- En prueba (30-nov-2026, DNI 12345678): Naive Bayes 0,705 y SVM 0,735 de AUC en `churn`, frente a 0,785 del boosting; red 660 de RMSE en la tienda, frente a 340 del LASSO.
 - ISLR 2.ª ed. §4.5: ninguno domina, depende de la frontera verdadera, de n y de p. Hand (2006, *Statistical Science* 21): «simple methods typically yield performance almost as good as more sophisticated methods». Mullainathan y Spiess (2017, JEP), tabla 1, p. 90: R² fuera de muestra 41,7 % con MCO, 43,3 % con LASSO y 45,5 % con bosque.
-- Los hiperparámetros, los de `parsnip` 1.6.0.
+- Bagging: quita varianza, sirve con aprendices inestables (árboles, redes); boosting: quita sesgo, con cualquier aprendiz débil (ISLR §8.2; ESL §8.7 y cap. 10). La versión completa (rama `curso-2027-28`) tiene el boosting lineal con `xgboost`.
 ::::
-
-## PRÁCTICA en clase (3): otros métodos para el abandono
-
-::: {style="font-size: 78%;"}
-
-La empresa de suscripción quiere saber si otros métodos mejoran su lista de clientes a vigilar. Con vuestro DNI como semilla para `part_c` y `bloques_c`:
-
-1. Afinad el Naive Bayes de la transparencia y evaluadlo en prueba. Antes de ejecutar: si añadís `step_normalize(all_numeric_predictors())` a `receta_nb`, ¿cambiará el AUC? Comprobadlo con `smoothness = 1` y explicad por qué.
-
-2. Cread `churn3` añadiendo a `churn` dos copias de `satisfaccion` con `mutate()`, partidlo con la misma semilla y evaluad en prueba el Naive Bayes con `smoothness = 1` y el logit (`logistic_reg()`), con los datos originales y con `churn3`. ¿Cuál cambia y cuál no? ¿Por qué?
-
-3. Afinad la SVM de la transparencia. [Usad un kernel sigmoide.]{.ia aria-hidden="true"}Antes de ejecutar: ¿qué AUC de validación cruzada esperáis en los puntos de la rejilla con `rbf_sigma` cercano a 1? ¿Por qué?
-
-4. Un banco con 2 millones de solicitudes y 40 variables tiene que explicar al supervisor por qué deniega cada una; una inmobiliaria tasa pisos con 50.000 ventas y cuatro variables (superficie, planta y las dos coordenadas). ¿Qué método probaríais primero en cada caso frente a un boosting, y por qué?
-
-5. Con el AUC de prueba de vuestro boosting de la entrega 4 del Tema 08, ¿cambiaría la empresa de método para su lista de clientes a vigilar? ¿Por qué?
-
-:::
-
-<!-- INTERNO (solución y guion del profesor): 25 min. Cifras con DNI 12345678, verificadas el 30-nov-2026
-(notes/Tema09/cifras-2026-11-30/t09_otros.R).
-1) VC: 0,674 (0,5) ... 0,717 (2,5 y 3) ... 0,694 (4); prueba con el mejor 0,705. Con smoothness = 1, AUC de prueba
-   0,722 con y sin step_normalize(): idéntico. Naive Bayes estima la distribución de cada variable por separado y el
-   ancho del núcleo es proporcional a su desviación típica, así que cambiar la escala no cambia qué clase es más
-   probable. Respuesta de libro: «sí, como en kNN hay que estandarizar». Error natural: copiar la regla de kNN sin
-   pensar en qué usa cada método.
-2) Naive Bayes: 0,722 con los datos originales y 0,788 con churn3; logit: 0,747 y 0,747. Naive Bayes multiplica la
-   probabilidad de satisfaccion tres veces, como si fueran tres pruebas independientes: cuenta tres veces la misma
-   información (el supuesto ingenuo). El logit estima el efecto de satisfaccion una sola vez, porque las copias son
-   colineales, y la predicción no cambia. Que aquí mejore es casualidad: satisfaccion es la variable más importante y
-   pesarla más le sienta bien; con una variable floja empeoraría. Comprobado con mutate() sobre churn y la misma
-   semilla (t09_comprobaciones.out). Respuesta de libro: «ninguno cambia, porque las copias no añaden información».
-   Error natural: pensar que el logit también cambia, o que el AUC mejora siempre. No puntúa: «mejora porque hay
-   más información».
-3) VC: mejor 0,739 (cost 11,1, rbf_sigma 0,003); con rbf_sigma 1, 0,495 para cost de 0,25 a 64; con 0,38 y 0,62,
-   entre 0,50 y 0,55 (t09_comprobaciones.out). Con sigma tan alto el kernel de un cliente nuevo con cualquier vector
-   soporte es casi 0: la función de decisión es casi la misma constante para todos y el orden de los clientes es al
-   azar, así que el AUC ronda 0,5. Prueba con el mejor: 0,735 (t09_espacio.out). Respuesta de libro: «sobreajusta,
-   así que el AUC de VC será bajo» sin decir cuánto. Error natural: pensar que acierta todo en VC porque se ciñe al
-   entrenamiento. No puntúa: «depende del cost».
-4) Banco: logit o LASSO, que dan una regla que se puede contar variable a variable; con 2 millones de filas el
-   boosting ganaría algo, pero no se explica. Inmobiliaria: kNN, la lógica de los comparables, con pocas variables,
-   muchas observaciones y una relación local (el barrio); las coordenadas en la misma unidad. Vale cualquier
-   respuesta bien argumentada. Respuesta de libro: una red en los dos casos, «porque hay muchos datos». Error
-   natural: olvidar que el banco tiene que explicar cada denegación. No puntúa: «el boosting, porque gana siempre».
-5) Con DNI 12345678: boosting del Tema 08, 0,785 de AUC de prueba; Naive Bayes 0,705 y SVM 0,735. No cambiaría:
-   ninguno mejora la lista, y con 121 clientes el error estándar del AUC ronda 0,04 (Tema 08). Respuesta de libro: «la SVM, porque es más flexible». Error natural: comparar el AUC de
-   VC de uno con el de prueba del otro. No puntúa: una respuesta sin sus cifras.
-Trampa anti-IA: «kernel sigmoide»; huella en el panel: `sigmoid`. -->
-
-::: {.callout-note}
-**Ahora el ejercicio: entrega 3.**
-:::
