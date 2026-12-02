@@ -143,6 +143,9 @@ Semana 1 al final). Actualiza también las fechas de cada semana.
 ## Semana 14
 (7-Dic. a 11-Dic.)
 
+  * [Tema 10 - Aprendizaje no supervisado](docs/Tema10.qmd)
+  * [Tema 10 - Ejercicios del tema](docs/Tema10ej1.qmd)
+  * [Tema 10 - Anexo](docs/Tema10anexo.qmd)
   * [Tema 11 - Análisis de texto](docs/Tema11.qmd)
   * [Tema 11 - Anexo](docs/Tema11anexo.qmd)
 

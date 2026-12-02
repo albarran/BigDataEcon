@@ -1,0 +1,312 @@
+---
+title: "Tema 10 - Anexo: más sobre agrupamiento"
+subtitle: "Silueta, más variables, jerárquico, k-medoides y componentes principales"
+author:
+    - "Pedro Albarrán"
+institute: "Dpto. de Fundamentos del Análisis Económico. Universidad de Alicante"
+format:
+  revealjs:
+    logo: figure/by-nc-sa2.png
+    titlegraphic: figure/by-nc-sa.png
+    theme:
+        - beige
+        - custom.scss
+    smaller: true
+    scrollable: true
+    embed-resources: true
+    slide-number: true
+    show-slide-number: all
+    transition: slide
+    background-transition: fade
+    progress: true
+    height: 800
+    width: 1200
+    show-notes: false
+    notes-format: html
+execute:
+  enabled: true
+  eval: false
+  echo: true
+  warning: false
+  message: false
+  output: false
+  fig.show: hide
+lang: es
+strip-comments: true
+toc: true
+toc-depth: 1
+toc-expand: false
+toc-title: "Contenidos"
+css: styles.css
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+rm(list = ls())
+library(tidyverse)
+if (file.exists("data/clientes_tarjeta.csv")) {
+  clientes <- read_csv("data/clientes_tarjeta.csv")
+} else {
+  source("Tema10datos.R")
+  clientes <- clientes_tarjeta
+}
+datos_e <- clientes |>
+  mutate(visitas = (visitas - mean(visitas)) / sd(visitas),
+         gasto   = (gasto - mean(gasto)) / sd(gasto)) |>
+  select(visitas, gasto)
+set.seed(12345678)
+km <- kmeans(datos_e, centers = 4, nstart = 25)
+clientes <- clientes |> mutate(grupo = factor(km$cluster))
+```
+
+<!-- INTERNO (7-nov-2026). Anexo nuevo del T10. Antes de mandar algo aquí se hizo grep en Tema11-texto,
+Tema11ej1, Taller-proyecto, Proyect01 y evaluacion2627: ninguno usa kmeans(), hclust(), prcomp(), silhouette() ni
+factoextra (que ahora va en las notas del codo del deck); el banco de mini-tests (§15.2) nombra la silueta como criterio, y está aquí. Cifras verificadas el
+7-nov-2026 con los mismos objetos del deck (semilla 12345678, nstart = 25, K = 4). -->
+
+## Esto es material de consulta
+
+- Lo que hay aquí amplía el [Tema 10](Tema10.html), con los mismos datos y los mismos objetos (`clientes`, `datos_e` y `km`)
+
+# k-medias, con más detalle
+
+## Los dos arranques en el gráfico {#los-dos-arranques-en-el-gráfico}
+
+::: {style="font-size: 84%;"}
+
+```{r}
+#| eval: true
+set.seed(1); km_a <- kmeans(datos_e, centers = 4, nstart = 1)
+set.seed(8); km_b <- kmeans(datos_e, centers = 4, nstart = 1)
+```
+
+:::: {.columns}
+::: {.column width=55%}
+
+```{r}
+#| eval: true
+#| output: true
+#| echo: false
+#| fig-width: 6.2
+#| fig-height: 3.3
+arranques <- bind_rows(
+  datos_e |> mutate(grupo = factor(km_a$cluster), arranque = "semilla 1: W = 98,5"),
+  datos_e |> mutate(grupo = factor(km_b$cluster), arranque = "semilla 8: W = 140,8"))
+ggplot(arranques, aes(visitas, gasto, colour = grupo)) +
+  geom_point(alpha = 0.7, size = 1) + facet_wrap(~ arranque) +
+  theme_minimal() + theme(legend.position = "none")
+```
+
+:::
+::: {.column width=45%}
+
+- Con `nstart = 1` el algoritmo arranca una sola vez, desde cuatro clientes que elige la semilla
+  - con la semilla 1 acaba en la partición del tema ($W$ = 98,5)
+  - con la semilla 8, en otra con $W$ = 140,8
+  - esa junta a mensuales y ocasionales en un grupo de 245, y parte en dos a los semanales
+
+- Las dos son mínimos locales: en ninguna de las dos se puede bajar $W$ moviendo un cliente de grupo
+  - solo comparando las $W$ se sabe cuál es mejor, y `nstart = 25` hace esa comparación entre 25 arranques
+
+- Con $K = 4$, de 40 semillas, 8 acaban en 140,8 o 143,1
+  - con $K = 3$, la mitad acaban en 292,5 en vez de en 166,5
+
+:::
+::::
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026. Semilla 1: tamaños 153, 95, 61, 191. Semilla 8: 101, 91, 245, 63, centroides (0,80; -0,11), (1,33; 0,40), (-0,96; -0,64) y (0,52; 2,09).
+::::
+
+## La silueta: otra medida para elegir $K$ {#la-silueta-otra-medida-para-elegir-k}
+
+::: {style="font-size: 84%;"}
+
+```{r}
+#| eval: true
+library(cluster)
+D <- dist(datos_e)                      # distancias entre todos los pares de clientes
+s <- silhouette(km$cluster, D)          # una fila por cliente: grupo, grupo vecino, silueta
+mean(s[, "sil_width"])
+```
+
+- Para cada cliente $i$, la **silueta** es $s_i = (b_i - a_i) / \max(a_i, b_i)$
+  - $a_i$ es su distancia media a los de su grupo, y $b_i$ a los del grupo más próximo
+  - cerca de 1 si está mucho más cerca de los suyos que de los vecinos
+  - cerca de 0 si está en la frontera
+  - negativa si estaría mejor en el grupo vecino
+
+- La silueta media de la partición mide lo separados que están los grupos
+  - a diferencia de $W$, no baja siempre con $K$: se puede buscar el máximo
+  - aquí: 0,605 ($K = 2$), 0,662 (3), **0,670** (4), 0,592 (5), 0,591 (6), 0,564 (7)
+  - elige 4, con poca ventaja sobre 3
+
+- Con $K = 4$ solo 2 de los 500 clientes tienen silueta negativa
+  - la silueta por grupo va de 0,80 (ocasionales, el grupo más compacto) a 0,60 (premium, el más difuso)
+
+- Exige calcular las distancias entre todos los pares ($n(n-1)/2$, 124.750 aquí): con cientos de miles de clientes se calcula sobre una muestra
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026 con `cluster::silhouette()` y `nstart = 25` en cada $K$: 0,605, 0,662, 0,670, 0,592, 0,591, 0,564, 0,517 ($K$ de 2 a 8). Por grupo con $K = 4$: 0,60, 0,63, 0,80 y 0,61. Dos siluetas negativas. Menos de una centésima de segundo.
+- Rousseeuw (1987), «Silhouettes», *Journal of Computational and Applied Mathematics* 20. ISLR 2.ª ed. no la trae. El *gap statistic* es de Tibshirani, Walther y Hastie (2001) y ESL lo trata en §14.3.11, «Practical Issues» (sección comprobada en índices secundarios; la web del libro no respondía el 24-nov-2026).
+::::
+
+## Más de dos variables
+
+::: {style="font-size: 84%;"}
+
+```{r}
+#| eval: true
+datos_4 <- clientes |>
+  mutate(distancia = log(distancia)) |>
+  select(visitas, gasto, edad, distancia) |>
+  mutate(across(everything(), ~ (.x - mean(.x)) / sd(.x)))
+set.seed(12345678)
+km_4 <- kmeans(datos_4, centers = 4, nstart = 25)
+clientes |> mutate(grupo_4 = km_4$cluster) |> count(grupo, grupo_4)
+```
+
+- Con cuatro variables en la distancia (`visitas`, `gasto`, `edad` y el logaritmo de `distancia`, estandarizadas), el algoritmo es el mismo
+  - el gráfico ya no cabe: los grupos se leen por sus medias y se comparan cruzando las particiones (`count()`)
+
+- Aquí salen casi los mismos cuatro grupos, de 142, 102, 192 y 64 clientes
+  - 472 de los 500 quedan en el mismo grupo que antes
+  - el codo se vuelve menos claro (caídas del 58, 29, 21 y 14 %)
+
+- `distancia` va en logaritmo porque tiene cola larga (hasta 33 km)
+  - sin el logaritmo, los pocos clientes muy lejanos arrastran un centroide y los mensuales se parten por la distancia (63 y 28)
+
+- Cada variable que entra añade distancia; solo las que importan para la decisión añaden estructura
+  - con muchas variables, todos quedan lejos de todos (Tema 09): se agrupan pocas variables elegidas, o primero se reducen con componentes principales
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026. Cuatro variables con log: tamaños 142, 102, 192, 64; cruce con el `grupo` del tema: 137 + 16 ocasionales, 86 mensuales, 188 semanales, 61 premium (y 28 cambian). Codo: 1.996, 833, 588, 466, 402, 353. Sin el logaritmo: 63, 193, 77, 167, con los mensuales repartidos 63 y 28 por la distancia.
+- `app` es 0/1 y se puede estandarizar e incluir; con pocas dummies funciona, con muchas conviene otra distancia (Gower, paquete `cluster`, función `daisy()`).
+::::
+
+# Otros métodos
+
+## Agrupamiento jerárquico: el dendrograma {#agrupamiento-jerárquico-el-dendrograma}
+
+::: {style="font-size: 76%;"}
+
+:::: {.columns}
+::: {.column width=50%}
+
+```{r}
+#| eval: true
+jer <- hclust(D, method = "ward.D2")
+grupo_j <- cutree(jer, k = 4)
+clientes |> mutate(grupo_j) |>
+  count(grupo, grupo_j)
+```
+
+```{r}
+#| eval: true
+#| output: true
+#| echo: false
+#| fig-width: 5.5
+#| fig-height: 2.6
+plot(jer, labels = FALSE, hang = -1, main = "", sub = "", xlab = "")
+rect.hclust(jer, k = 4, border = 2:5)
+```
+
+:::
+::: {.column width=50%}
+
+- No necesita $K$ de antemano: empieza con cada cliente en su grupo y en cada paso **une los dos grupos más próximos**, hasta que queda uno
+  - el resultado es un árbol, el **dendrograma**: la altura de cada unión es la distancia a la que se unieron
+
+- Cortar el árbol a una altura da una partición: `cutree(jer, k = 4)`
+  - las últimas uniones se hacen a 7, 11, 20 y 36: cortar entre 7 y 11 deja cuatro grupos
+  - 484 de los 500 clientes quedan en el mismo grupo que con k-medias
+
+- «Grupos más próximos» admite varias definiciones (*linkage*):
+  - `ward.D2` une los que menos suben $W$, y se parece a k-medias
+  - `complete` usa la distancia entre los dos clientes más alejados, y aquí mezcla semanales y mensuales
+  - `average` usa la distancia media entre los clientes de los dos grupos
+
+- Exige la matriz de distancias completa: bien con cientos o miles de clientes, inviable con millones
+
+:::
+::::
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: Ward con $K = 4$: tamaños 65, 144, 190, 101; cruce con k-medias: 61 premium, 144 de los 153 ocasionales, 187 de los 191 semanales y 92 de los 95 mensuales. Alturas de las últimas uniones: 35,6, 19,8, 11,5, 7,1, 6,4 (verificado el 24-nov): cortar entre 11,5 y 19,8 deja tres grupos; entre 7,1 y 11,5, cuatro. Coinciden 61 + 144 + 187 + 92 = 484 clientes. Con `complete`: 53, 199, 174, 74, y el grupo de 174 mezcla 117 semanales con 49 mensuales. 4 milésimas de segundo.
+- ISLR 2.ª ed. §12.4.2; ESL §14.3.12.
+::::
+
+## k-medoides y modelos de mezclas {#k-medoides-y-modelos-de-mezclas}
+
+::: {style="font-size: 84%;"}
+
+```{r}
+#| eval: true
+set.seed(12345678)
+med <- pam(datos_e, k = 4)                            # k-medoides, del paquete cluster
+med$medoids                                            # los cuatro clientes que hacen de centro
+clientes |> mutate(grupo_med = med$clustering) |> count(grupo, grupo_med)
+```
+
+- Los **k-medoides** cambian el centroide por un **medoide**: el cliente del grupo con menor distancia total a los demás
+  - un cliente atípico mueve una media, pero apenas mueve al cliente central
+  - el centro es un cliente real, que se puede describir a marketing con sus datos
+  - aquí salen los mismos cuatro grupos: solo 4 de los 500 clientes cambian
+
+- Los **modelos de mezclas** suponen que cada grupo tiene su propia distribución (por ejemplo, una normal)
+  - dan a cada cliente una probabilidad de pertenecer a cada grupo, en vez de un grupo
+  - admiten grupos alargados y de distinto tamaño, y dejan ver a quien no encaja en ninguno
+  - en R, el paquete `mclust`, que no se usa en el curso
+
+:::
+
+::::{.notes}
+- Verificado el 24-nov-2026: `pam(datos_e, 4)` con semilla 12345678 da 64 (61 premium y 3 semanales), 152 (ocasionales), 188 (semanales) y 96 (95 mensuales y 1 ocasional): cambian 4 clientes. `mclust` no está en el renv.
+- ISLR 2.ª ed. no trata k-medoides ni mezclas; ESL §14.3.10 (k-medoides) y §14.3.7 (mezclas gaussianas como k-medias suave). Numeración comprobada en índices secundarios; sin copia local del libro.
+::::
+
+## Componentes principales {#componentes-principales}
+
+::: {style="font-size: 78%;"}
+
+```{r}
+#| eval: true
+cp <- prcomp(clientes |> mutate(distancia = log(distancia)) |>   # distancia en logaritmo, como antes
+               select(visitas, gasto, edad, distancia, app), scale. = TRUE)
+summary(cp)        # varianza que recoge cada componente
+cp$rotation        # pesos de cada variable en cada componente
+head(cp$x)         # las coordenadas de cada cliente en los componentes
+```
+
+- El **análisis de componentes principales** (PCA) es el otro gran bloque del no supervisado: en vez de agrupar observaciones, resume variables
+  - el primer componente es la combinación lineal de las $p$ variables estandarizadas con **mayor varianza**
+  - el segundo, la de mayor varianza entre las que no se correlacionan con la primera, y así hasta $p$
+
+- Con las cinco variables de la tarjeta, el primer componente recoge el 52 % de la varianza y el segundo el 23 %
+  - dos componentes recogen el 75 % de la varianza total de las cinco variables estandarizadas
+  - el primero pesa `visitas` (-0,59), `edad` (-0,50) y `gasto` (-0,39) contra `distancia` (+0,50): es el eje «cliente de proximidad frente a cliente lejano»
+  - el segundo pesa sobre todo `app` (-0,85)
+
+- Sirve para varias cosas:
+  - dibujar en dos dimensiones datos de muchas, con las dos primeras columnas de `cp$x`
+  - quitar variables redundantes antes de agrupar o de un modelo supervisado
+  - construir índices, como un «índice de fidelidad» a partir de varias señales
+
+- Los componentes no se leen solos: hay que mirar los pesos, y el signo es arbitrario
+
+:::
+
+::::{.notes}
+- Verificado el 24-nov-2026 con `prcomp(scale. = TRUE)` y `log(distancia)`: desviaciones típicas 1,61, 1,07, 0,80, 0,68, 0,39; proporción de varianza 0,521, 0,228, 0,127, 0,093, 0,031 (acumulada 0,749). Pesos del primer componente: visitas -0,59, gasto -0,39, edad -0,50, distancia 0,50, app 0,06; del segundo: 0,02, -0,48, 0,03, -0,22, -0,85. Sin el logaritmo (versión del 7-nov) eran 0,495 y 0,226 (acumulada 0,72).
+- ISLR 2.ª ed. §12.2; ESL §14.5. Siempre con `scale. = TRUE`: sin estandarizar, el gasto (sd 1.079) sería el primer componente él solo.
+::::

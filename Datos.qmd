@@ -40,6 +40,10 @@ cuando se desvele ese ejercicio, no antes.
 * Ejercicio largo, bloque II (los datos del bloque I se descargan del INE, ver el enunciado):
   + [GrowthData.csv](https://raw.githubusercontent.com/albarran/00datos/main/GrowthData.csv)
 
+* Tema 10 (aprendizaje no supervisado):
+  + [clientes_tarjeta.csv](https://raw.githubusercontent.com/albarran/00datos/main/clientes_tarjeta.csv)
+  + [online_retail_facturas.csv](https://raw.githubusercontent.com/albarran/00datos/main/online_retail_facturas.csv)
+
 * Tema 11 (análisis de texto):
   + [opiniones.csv](https://raw.githubusercontent.com/albarran/00datos/main/opiniones.csv)
   + [lexico_opiniones.csv](https://raw.githubusercontent.com/albarran/00datos/main/lexico_opiniones.csv)

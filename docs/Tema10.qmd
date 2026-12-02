@@ -1,0 +1,479 @@
+---
+title: "Tema 10 - Aprendizaje no supervisado"
+subtitle: "k-medias: agrupar clientes parecidos sin variable de resultado"
+author:
+    - "Pedro Albarrán"
+institute: "Dpto. de Fundamentos del Análisis Económico. Universidad de Alicante"
+format:
+  revealjs:
+    logo: figure/by-nc-sa2.png
+    titlegraphic: figure/by-nc-sa.png
+    theme:
+        - beige
+        - custom.scss
+    smaller: true
+    scrollable: true
+    embed-resources: true
+    slide-number: true
+    show-slide-number: all
+    transition: slide
+    background-transition: fade
+    progress: true
+    height: 800
+    width: 1200
+    show-notes: false
+    notes-format: html
+execute:
+  enabled: true
+  eval: false
+  echo: true
+  warning: false
+  message: false
+  output: false
+  fig.show: hide
+  cache: true
+knitr:
+  opts_chunk:
+    autodep: true
+lang: es
+strip-comments: true
+toc: true
+toc-depth: 1
+toc-expand: false
+toc-title: "Contenidos"
+css: styles.css
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+#| cache: false
+
+# Elimino todo del Entorno
+rm(list = ls())
+
+# Cargo bibliotecas necesarias
+library(tidyverse)
+
+# Mientras clientes_tarjeta.csv no esté en data/ (ni en 00datos), el deck construye los datos
+# desde el generador; con el CSV en su sitio, lo lee. La transparencia «Los datos» enseña el read_csv().
+if (file.exists("data/clientes_tarjeta.csv")) {
+  clientes <- read_csv("data/clientes_tarjeta.csv")
+} else {
+  source("Tema10datos.R")
+  clientes <- clientes_tarjeta
+}
+```
+
+<!-- INTERNO (30-nov-2026). VERSIÓN REDUCIDA para 2026-27 (Pedro, 30-nov): centrada en k-medias, con la diferencia
+frente a kNN y árboles, otros métodos con pros y contras, y una sola práctica con RFM de Online Retail. La versión
+completa (prácticas 1 y 2 con la tarjeta, rehecha con §14 el 24-nov) está en la rama curso-2027-28, etiqueta
+completos-T09-T11-2026-11-30. UNA SESIÓN de 2 h (ECO lun 7-dic, Pedro; ADE y MKT, si lo da Luis), rehecha más corta el 30-nov a petición de Pedro: el algoritmo se cuenta sin hacerlo a mano, estandarizar se dice y se justifica sin comparar. Guion: hasta «De los grupos a la decisión» 45 min; comparación y otros métodos 15 min; datos RFM y PRÁCTICA 45 min. Datos: `clientes_tarjeta.csv` (500 clientes, semilla 2030) para el algoritmo;
+`online_retail_facturas.csv` (`scripts-datos/online_retail_facturas.R`) para la práctica. Cifras verificadas el 7 y el
+24-nov (tarjeta) y el 30-nov (RFM, `notes/Tema10/cifras-2026-11-30/t10_rfm.R` y `.out`). -->
+
+# k-medias
+
+## Aprendizaje no supervisado
+
+::: {style="font-size: 88%;"}
+
+- En el aprendizaje supervisado una variable, la respuesta $Y$, tiene un papel especial: es la que se quiere predecir y la que guía el ajuste
+
+- En el **aprendizaje no supervisado** todas las variables tienen el mismo papel
+  - se llama así porque falta una $Y$ que supervise el análisis
+  - no hay error de predicción con el que comprobar el resultado, que se valora por su uso
+
+- Hay varios tipos, según lo que se busca en los datos
+  - el **agrupamiento** (*clustering*) forma grupos de observaciones parecidas, y es el de este tema
+  - los **componentes principales** resumen muchas variables en unas pocas
+  - las **reglas de asociación** buscan productos que se compran juntos
+
+- Una aplicación del agrupamiento en la empresa es la **segmentación**: marketing quiere una campaña distinta para cada tipo de cliente, pero no conoce los tipos
+
+:::
+
+::::{.notes}
+- Qué se busca sin $Y$: grupos de observaciones parecidas (agrupamiento) o de variables que van juntas (componentes principales). ISLR 2.ª ed. §2.1.4, p. 27: «understand the relationships between the variables or between the observations»; HOML §1.2: grupos de filas (*clustering*) o de columnas (*dimension reduction*).
+- Tema 05, «Aprendizaje estadístico»: allí se dijo «elegimos una variable como respuesta, $Y$» y «ninguna variable hace de respuesta». Aquí solo se recuerda.
+- ISLR 2.ª ed. §2.1.4, pp. 26-27: en el supervisado cada observación tiene «an associated response measurement $y_i$»; en el no supervisado se observa $x_i$ «but no associated response $y_i$», y se llama así «because we lack a response variable that can supervise our analysis». En la p. 27 el agrupamiento es «one statistical learning tool that we may use in this setting», con el ejemplo de la segmentación de mercado.
+- ISLR 2.ª ed. cap. 12, introducción, p. 495: el no supervisado es «a diverse set of techniques», y el capítulo trata «two particular types»: componentes principales y agrupamiento («discovering unknown subgroups in data»). §12.1, pp. 495-496: «tends to be more subjective» y «there is no way to check our work because we don't know the true answer».
+- HOML §1.2: los grupos pueden ser de filas (*clustering*) o de columnas (*dimension reduction*). Maldonado y Vairetti, cap. 1: el no supervisado se usa «en problemas de asociación y agrupación o clustering»; §3.3: reglas de asociación para recomendar productos que se compran juntos. ESL cap. 14 sin consultar (no hay copia local).
+- Del legado (Tema 10): «buscar patrones o relaciones en los datos sin una meta clara»; «resultados más subjetivos (no hay respuesta correcta para comparar los resultados)».
+- La frase para la clase: en el supervisado el conjunto de prueba hace de árbitro; aquí el árbitro es el uso que se va a dar al resultado. Por eso la práctica acaba en una decisión de marketing.
+::::
+
+## Los datos: la tarjeta de fidelización
+
+::: {style="font-size: 86%;"}
+
+```{r}
+clientes <- read_csv("data/clientes_tarjeta.csv")
+```
+
+:::: {.columns}
+::: {.column width=52%}
+
+- Una tienda quiere segmentar a los clientes de su **tarjeta de fidelización**
+
+- `clientes_tarjeta.csv` recoge un año de **500 clientes**: `visitas` y `gasto` (euros)
+  - además, `edad`, `distancia` (km a la tienda) y `app` (1 si la usa), para describir los grupos después
+
+- ¿Hay grupos en el gráfico? ¿Los separa el gasto solo?
+  - con cinco o veinte variables el ojo no llega; k-medias funciona con cualquier número
+
+:::
+::: {.column width=48%}
+
+```{r}
+#| eval: true
+#| output: true
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4.2
+ggplot(clientes, aes(visitas, gasto)) +
+  geom_point(colour = "grey40", alpha = 0.8) +
+  labs(x = "visitas en el año", y = "gasto en el año (euros)") +
+  theme_minimal()
+```
+
+::: {style="font-size: 80%;"}
+<details>
+<summary>Código del gráfico</summary>
+
+```{r}
+ggplot(clientes, aes(visitas, gasto)) + geom_point()
+```
+
+</details>
+:::
+
+:::
+::::
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: `visitas` de 1 a 61 (sd 18,3); `gasto` de 8 a 5.309 (sd 1.079); `edad` 18 a 80; `distancia` 0,3 a 32,9 km; `app` 44 %.
+- No decir cuántos grupos «hay». Basta con que vean que el gasto solo no cuenta la estructura: hay dos nubes con gasto parecido y visitas opuestas.
+::::
+
+## Cómo agrupa k-medias
+
+::: {style="font-size: 80%;"}
+
+```{r}
+#| eval: true
+#| echo: false
+datos_e <- clientes |>
+  mutate(visitas = (visitas - mean(visitas)) / sd(visitas),
+         gasto   = (gasto - mean(gasto)) / sd(gasto)) |>
+  select(visitas, gasto)
+```
+
+- Fijado un número de grupos $K$, reparte las observaciones entre ellos
+  - cada grupo tiene un **centroide**, la media de sus observaciones
+
+- Busca grupos **homogéneos dentro y distintos entre sí**
+  - la menor **variación dentro de los grupos**, $W = \sum_k \sum_{i \in C_k} d(x_i, m_k)^2$, con $d$ la distancia euclídea
+
+- El algoritmo:
+  1. **arranca** con $K$ observaciones al azar como centroides
+  2. **asigna** cada observación al centroide más cercano
+  3. **recalcula** cada centroide como la media de su grupo
+  4. **repite** 2 y 3 hasta que nadie cambia de grupo
+
+```{r}
+#| label: vueltas
+#| eval: true
+#| output: true
+#| echo: false
+#| fig-width: 11.5
+#| fig-height: 2.1
+set.seed(1)
+inicio <- datos_e |> slice_sample(n = 4)
+vueltas <- tibble(); centros_v <- tibble()
+etiqueta <- c("arranque", "vuelta 1", "vuelta 2", "última vuelta")
+for (i in 0:3) {
+  if (i == 0) {
+    vueltas   <- bind_rows(vueltas, datos_e |> mutate(grupo = NA, vuelta = etiqueta[1]))
+    centros_v <- bind_rows(centros_v, inicio |> mutate(vuelta = etiqueta[1]))
+  } else {
+    km_i <- kmeans(datos_e, centers = inicio, iter.max = c(1, 2, 50)[i], algorithm = "Lloyd")
+    vueltas   <- bind_rows(vueltas, datos_e |> mutate(grupo = km_i$cluster, vuelta = etiqueta[i + 1]))
+    centros_v <- bind_rows(centros_v, as_tibble(km_i$centers) |> mutate(vuelta = etiqueta[i + 1]))
+  }
+}
+vueltas <- vueltas |> mutate(vuelta = factor(vuelta, levels = etiqueta), grupo = factor(grupo))
+centros_v <- centros_v |> mutate(vuelta = factor(vuelta, levels = etiqueta))
+ggplot(vueltas, aes(visitas, gasto)) +
+  geom_point(aes(colour = grupo), alpha = 0.7, size = 1) +
+  geom_point(data = centros_v, shape = 4, size = 5, stroke = 2) +
+  facet_wrap(~ vuelta, nrow = 1) +
+  theme_minimal() + theme(legend.position = "none", axis.text = element_blank())
+```
+
+- $W$ nunca sube, pero el algoritmo acaba en un **mínimo local** que depende del arranque: se repite desde muchos arranques y se guarda el de menor $W$
+
+:::
+
+::::{.notes}
+- El gráfico: $K = 4$, cuatro clientes al azar como centroides (las cruces), con las variables estandarizadas; converge en la quinta vuelta con $W$ = 98,5 (verificado el 7 y el 24-nov). Con otros arranques acaba en $W$ = 140,8 o 143,1 (8 de 40 semillas con `nstart = 1`): [los dos finales, en el anexo](Tema10anexo.html#los-dos-arranques-en-el-gráfico).
+- Por qué $W$ nunca sube (ISLR §12.4.1): asignar al centroide más cercano no sube ninguna distancia, y la media minimiza la suma de cuadrados del grupo. Probar todas las particiones es inviable: 500 clientes en 4 grupos son del orden de $4^{500}$.
+- La versión completa del tema (rama `curso-2027-28`) hace una vuelta a mano con `mutate()`; aquí basta con contarla. El gráfico usa las variables estandarizadas (transparencia siguiente), y por eso no lleva números en los ejes.
+- Es el algoritmo de Lloyd; `kmeans()` usa por defecto el de Hartigan-Wong, que mueve clientes de uno en uno y llega a lo mismo (aquí difieren en 2 clientes). Se dice solo si alguien pregunta.
+::::
+
+## `kmeans()`, con las variables estandarizadas
+
+::: {style="font-size: 84%;"}
+
+```{r}
+#| eval: true
+datos_e <- clientes |> select(visitas, gasto) |> scale()
+
+set.seed(12345678)
+km       <- kmeans(datos_e, centers = 4, nstart = 25)
+clientes <- clientes |> mutate(grupo = factor(km$cluster))
+```
+
+- Hay que **estandarizar**: k-medias busca clientes parecidos con distancias, como kNN
+  - sin estandarizar, un euro pesa lo que una visita, y el gasto decidiría solo
+  - `scale()` resta a cada columna su media y la divide por su desviación típica; también vale una receta con `step_normalize()`
+
+- `centers` es $K$; `nstart = 25`, los 25 arranques
+
+- `km$cluster` es el grupo de cada cliente, y se guarda como factor en `clientes` para describirlo después
+  - los números de grupo son etiquetas: con otra semilla pueden salir en otro orden
+  - `km$centers` son los centroides, en unidades estandarizadas, y `km$tot.withinss` es $W$
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: tamaños 61, 95, 153, 191; $W$ = 98,5; las semillas 1, 7 y 99 dan la misma partición. ISLR §12.5.3: «We strongly recommend always running K-means clustering with a large value of nstart, such as 20 or 50».
+- Sin estandarizar (`nstart = 25`), k-medias hace franjas de gasto (162, 1.106, 1.730 y 3.575 euros de media) y mezcla a quien compra poco cada semana con quien llena el carro una vez al mes. Si marketing cree que el gasto importa más, puede multiplicar su columna estandarizada por un peso: decisión suya, que se dice.
+- Aquí la media y la desviación típica son las de todos los datos: no hay partición porque no hay nada que predecir. Si los grupos fueran a entrar en un modelo supervisado, se calcularían solo con el entrenamiento, o habría fuga (tmwr §16.2).
+- `scale()` es lo habitual (los laboratorios de ISLR la usan antes de `kmeans()`). En código ajeno: `kmeans(datos, 4)` sin `nstart` y sin `set.seed()`; `tidyclust::k_means()`. En Python, `KMeans(n_clusters = 4, n_init = 25)` tras `StandardScaler()`.
+::::
+
+## Elegir $K$: el método del codo
+
+::: {style="font-size: 80%;"}
+
+:::: {.columns}
+::: {.column width=50%}
+
+```{r}
+#| eval: true
+W <- numeric(10)
+for (k in 1:10) {
+  set.seed(12345678)
+  km_k <- kmeans(datos_e, centers = k,
+                 nstart = 25)
+  W[k] <- km_k$tot.withinss
+}
+codo <- tibble(K = 1:10, W)
+```
+
+```{r}
+#| eval: true
+#| output: true
+#| echo: false
+#| fig-width: 5
+#| fig-height: 2.3
+ggplot(codo, aes(K, W)) + geom_line() + geom_point() +
+  scale_x_continuous(breaks = 1:10) + theme_minimal()
+```
+
+:::
+::: {.column width=50%}
+
+- $K$ es una decisión: $W$ **siempre baja** al añadir un grupo, y vale cero con un grupo por cliente
+  - por eso se busca dónde deja de bajar deprisa, el **codo**, y nunca el mínimo
+
+- Aquí $W$ baja mucho hasta $K = 3$ (de 998 a 167), algo menos hasta $K = 4$ (98) y poco después (74 con $K = 5$), así que el codo está entre 3 y 4
+
+- Cuando el codo duda, decide el uso: si para marketing los grupos que se parten son clientes distintos, se separan
+
+::: {style="font-size: 80%;"}
+<details>
+<summary>Código del gráfico</summary>
+
+```{r}
+ggplot(codo, aes(K, W)) + geom_line() + geom_point()
+```
+
+</details>
+:::
+
+:::
+::::
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: $W$ = 998,0, 361,3, 166,5, 98,5, 73,5, 51,1, 44,3, 39,1, 33,1, 29,6. Con $K = 3$, el grupo de 246 junta a los 153 ocasionales y 93 de los 95 mensuales.
+- Cada $W$ se calcula con 25 arranques: en teoría el mínimo de $W$ nunca sube al añadir un grupo, y en la práctica la curva calculada también baja siempre aquí. La silueta, en el [anexo](Tema10anexo.html#la-silueta-otra-medida-para-elegir-k). En código ajeno: `factoextra::fviz_nbclust()` hace este mismo bucle.
+::::
+
+## De los grupos a la decisión
+
+::: {style="font-size: 72%;"}
+
+```{r}
+#| eval: true
+perfil <- clientes |> group_by(grupo) |>
+  summarise(n = n(), across(c(visitas, gasto, edad, app), mean),
+            distancia = median(distancia))
+```
+
+| grupo          | $n$ | visitas | gasto | edad | km (mediana) | usa la app |
+|---------|---:|---:|---:|---:|---:|---:|
+| compra semanal | 191 | 44,5 | 1.431 | 56 | 1,4  | 29 % |
+| compra mensual | 95  | 11,8 | 1.285 | 41 | 11,3 | 61 % |
+| ocasionales    | 153 | 5,3  | 179   | 34 | 6,1  | 41 % |
+| premium        | 61  | 34,8 | 3.571 | 46 | 2,8  | 74 % |
+
+- Los grupos se leen con sus medias **en unidades originales** y se bautizan
+  - semanales y mensuales gastan casi lo mismo con comportamientos opuestos: el gasto solo no los distinguía
+
+- Las variables que **no entraron** en la distancia (edad, distancia, app) los describen y los comprueban
+
+- El grupo **describe** lo que el cliente ya hace, y sirve de base para diseñar campañas cuyo efecto se puede medir, por ejemplo, con un experimento (prueba A/B, Tema 05)
+
+:::
+
+::::{.notes}
+- Verificado el 7 y el 24-nov con `km`: semanales 44,5 visitas, 1.431 euros, 55,6 años, 1,4 km, app 29 %; mensuales 11,8, 1.285, 41,2, 11,3 km, 61 %; ocasionales 5,3, 179, 33,7, 6,1 km, 41 %; premium 34,8, 3.571, 46,4, 2,8 km, 74 %. Los números de `kmeans()` (4, 2, 3, 1) son etiquetas; la tabla los bautiza.
+- Estabilidad: con el 90 % de los clientes, 448 de 450 quedan en su grupo. Antes de llamarlos segmentos, se comprueba con otra semilla y sin una parte de los clientes.
+- «Los premium usan la app en un 74 %» describe; «regalar la app convierte en premium» es un efecto, y hay clientes que usan la app porque ya compran mucho.
+::::
+
+## Comentarios: lo que se confunde
+
+::: {style="font-size: 88%;"}
+
+- No hay que confundir, por el parecido del nombre, kNN (aprendizaje supervisado, para predecir o clasificar) con k-medias (no supervisado, para agrupar)
+
+- Hay que distinguir el agrupamiento (*clustering*) de la clasificación
+  - en **clasificación** las clases están definidas previamente y se observan, y se aprende a asignar cada observación a una
+  - en el **agrupamiento** los grupos no se conocen, sino que se descubren en los datos
+
+- k-medias, kNN y los árboles se confunden a menudo: los tres reúnen observaciones parecidas, pero la diferencia esencial es para qué se agrupa
+  - kNN y los árboles agrupan para **predecir una $Y$**: el árbol corta para que cada hoja tenga una $Y$ parecida, y kNN predice con la $Y$ de los vecinos
+  - k-medias no tiene $Y$: busca grupos parecidos **en todas las variables**
+
+:::
+
+::::{.notes}
+- Wikipedia, «k-means clustering»: el kNN es un clasificador supervisado «often confused with k-means due to the name». ISLR 2.ª ed. §2.1.4, p. 27: segmentar clientes es no supervisado; si se quisiera predecir una $Y$ (el gasto), sería supervisado. §8.1.1, p. 330: el árbol elige las regiones que minimizan la suma de cuadrados de los residuos de $Y$. HOML cap. 20: k-medias se parece a kNN en que usa distancias, pero no predice ninguna respuesta. Bas (Topic 1) pone kNN en supervisado y k-medias en no supervisado en la misma transparencia. 
+- Grupos desconocidos que se descubren: ISLR 2.ª ed. cap. 12, p. 495 («discovering unknown subgroups in data») y fig. 12.10, p. 520 («discover the classes from the data»); legado, Tema 10 («la estructura o patrón a descubrir no se conoce de antemano»). Grupos como variable de un modelo supervisado: Athey e Imbens (2019, §5.1, p. 29 de arXiv:1903.10075), «These clusters may be used to create new features, based on subspace membership», o un modelo por segmento; scikit-learn, `KMeans.transform`, da las distancias a los centros. Se ajustan solo con el entrenamiento (tmwr §8.3) y K se elige por validación cruzada. Puede mejorar (Géron, cuaderno del cap. 9, 2.ª ed.: dígitos, de 96,9 % a 98 %) o empeorar (ejercicio 11, caras Olivetti: de 0,925 a 0,81). ISLR §12.4.3, pp. 529-530: los grupos pueden ser ruido. ESL §14.3 y Kuhn y Johnson (FES), sin consultar.
+- Los grupos como clase de un clasificador: Provost y Fawcett, *Data Science for Business*, cap. 6, pp. 179-180 («we use the cluster assignments to label examples... these can be treated as class labels»; el árbol se elige por «intelligibility»). Moshkovitz et al. (ICML 2020, arXiv 2002.12538): un árbol pequeño para que los grupos «can be characterized in a straightforward manner», aunque solo aproxima a k-medias. Asignar clientes nuevos: con k-medias basta el centroide más cercano (tidyclust, artículo «k-means», Prediction); el clasificador sirve cuando faltan esas variables (SAP HANA, «Predict Segmentation of New Customers for a Supermarket»: k-medias y después un árbol C4.5). Cautelas: ISLR 2.ª ed. §12.4.3, p. 530 («should not be taken as the absolute truth about a data set»); Tibshirani y Walther (2005, JCGS 14, 511-528) ven el agrupamiento como «a supervised classification problem» para elegir $K$ con datos no usados. La circularidad (mismas variables, acierto casi seguro) es razonamiento propio, sin cita.
+- Trampas de vocabulario: Maldonado y Vairetti (§7.1) describen kNN como agrupar al cliente nuevo «en un cluster» de K ejemplos; Aldás y Uriel (§3.3.2) llaman «vecino más cercano» al enlace simple del jerárquico; el Tema 08 dice que el árbol «segmenta». Las tres son agrupar en sentido amplio; lo que separa los métodos es si hay $Y$.
+- Las tres preguntas de r-exams del legado cuyos distractores son esta confusión («kNN es no supervisado», «los árboles son para no supervisado», «el no supervisado predice el grupo») sirven para el mini-test.
+- En kNN y en el árbol, «se predice» es la media en regresión y la clase más frecuente en clasificación. kNN elige los vecinos por las $X$, pero los usa para predecir la $Y$, y la $Y$ decide $k$ por validación cruzada; el árbol elige los cortes con la $Y$.
+- Modelos de mezclas: cada cliente tiene una probabilidad de estar en cada grupo (anexo). k-medias es rápido y su centroide se lee como el «cliente tipo»; pide $K$, busca grupos redondeados y mete también a los atípicos.
+- ISLR 2.ª ed. §12.4.3 («Small decisions with big consequences»; probar varias decisiones y quedarse con lo que aparece en todas) y §12.4.2 (jerárquico: los grupos anidados pueden agrupar peor que k-medias). k-medoides y mezclas: ESL §14.3.10 y §14.3.7. En R: `cluster::pam()` y `mclust::Mclust()` (no está en el renv).
+- Componentes principales con `prcomp()`, en el anexo; como preprocesado de un modelo supervisado, `step_pca()` (ISLR §6.3; tmwr cap. 16). Los grupos como variable o un modelo por segmento: Athey e Imbens (2019, §5.1); puede no mejorar la predicción (Géron, cap. 9).
+::::
+
+## Comentarios: usos de los grupos y otros métodos
+
+::: {style="font-size: 88%;"}
+
+- Los grupos pueden ser un paso previo de un modelo supervisado
+  - entran como una variable explicativa más y se calculan solo con el entrenamiento, como el resto del preprocesado (Tema 07)
+  - también pueden ser la clase que se predice, para describirlos con las reglas de un árbol o asignar clientes nuevos con otras variables
+  - esa clase sale de las propias variables del agrupamiento, así que predecirla bien con ellas no confirma que los grupos existan
+
+- Otras formas de agrupamiento
+  - el [**agrupamiento jerárquico**](Tema10anexo.html#agrupamiento-jerárquico-el-dendrograma) no fija $K$: el dendrograma enseña todos los cortes, pero no sirve con millones de clientes
+  - en los [**k-medoides**](Tema10anexo.html#k-medoides-y-modelos-de-mezclas) el centro es un cliente real, al que mueven menos los atípicos
+
+- Los [**componentes principales**](Tema10anexo.html#componentes-principales) sirven aquí para dibujar los grupos o para resumir las variables antes de agrupar
+
+:::
+
+
+# Práctica: segmentar con RFM
+
+## Los datos: las facturas de una tienda online
+
+::: {style="font-size: 82%;"}
+
+- Una tienda online británica de regalos vende a particulares y a mayoristas
+
+- `online_retail_facturas.csv` tiene **18.279 facturas** de 4.324 clientes, del 1-dic-2010 al 9-dic-2011: `factura`, `id_cliente`, `fecha`, `pais` e `importe` (en libras)
+  - son datos reales (UCI, Chen 2015), ya limpios: sin devoluciones casadas ni portes
+
+- El análisis **RFM** (*Recency, Frequency, Monetary value*) resume a cada cliente en tres cifras:
+  - **recencia**: días desde su última compra hasta el 10-dic-2011
+  - **frecuencia**: número de facturas
+  - **valor monetario**: importe total
+
+```{r}
+facturas <- read_csv("data/online_retail_facturas.csv")
+rfm      <- facturas |>
+            group_by(id_cliente) |>
+            summarise(recencia   = as.numeric(as.Date("2011-12-10") - max(fecha)),
+                      frecuencia = n(),
+                      monetario  = sum(importe))
+```
+
+- La mitad de los clientes tiene 2 facturas o menos, y alguno pasa de 200
+
+:::
+
+::::{.notes}
+- Chen, D. (2015), *Online Retail* [Dataset], UCI Machine Learning Repository, https://doi.org/10.24432/C5BW33, CC BY 4.0. Limpieza en `scripts-datos/online_retail_facturas.R`: fuera las líneas sin cliente (25 %), los códigos que no son producto y los precios ≤ 0; cada cancelación se casa con su compra y las dos se quitan (desaparecen dos pedidos cancelados de 74.215 y 80.995 unidades). Las devoluciones parciales que no casan no se restan.
+- Verificado el 30-nov-2026: recencia de 1 a 374 días (mediana 51), frecuencia de 1 a 203 (mediana 2), valor de 2,9 a 278.742 libras (mediana 659).
+- El RFM del Tema 03 (`Tema03.qmd`, «Aplicación: Segmentación de Clientes») calculaba la recencia con `max(fecha) - min(fecha)`; corregido y publicado el 30-nov.
+- Ventana de un año: la frecuencia de un cliente que llegó en noviembre no se compara con la de uno de todo el año. Se dice si sale.
+::::
+
+## PRÁCTICA en clase: segmentar a los clientes con RFM
+
+::: {style="font-size: 80%;"}
+
+La tienda tiene presupuesto para una campaña por grupo y quiere saber cuántos grupos hay y qué hacer con cada uno. Con `rfm` y vuestro DNI como semilla (`set.seed()`), quedaos con 2.000 clientes al azar (`slice_sample(n = 2000)`):
+
+1. Antes de ejecutar: si estandarizáis las tres variables tal cual y agrupáis con `centers = 4` y `nstart = 25`, ¿cómo esperáis que salgan los tamaños de los grupos? ¿Por qué?
+   - comprobadlo, y mirad las medianas de cada grupo en unidades originales
+
+2. Tomad logaritmos de las tres antes de estandarizar
+   - dibujad el codo de $K = 1$ a $8$ y elegid $K$ [Usad `nstart = 13` en `kmeans()`.]{.ia aria-hidden="true"}
+   - describid los grupos con sus medianas en unidades originales, bautizadlos y proponed qué haría la tienda con cada uno
+
+3. La tienda quiere además predecir cuánto gastará cada cliente el año que viene
+   - ¿sirve k-medias para eso? ¿Por qué?
+   - ¿qué haría falta y qué método del curso usaríais?
+
+:::
+
+<!-- INTERNO (solución y guion del profesor): 45 min. Plan B: si a 20 min del final no han acabado el punto 2, el cálculo del punto 3 se hace en la pizarra y entregan la respuesta razonada. Cifras con DNI 12345678, verificadas el 30-nov-2026
+(notes/Tema10/cifras-2026-11-30/t10_rfm.R y .out). La muestra: 689 clientes con una sola factura.
+1) Sin logaritmos: tamaños 7, 139, 489 y 1.365. Un grupo de 7 mayoristas (mediana de 90 facturas y 114.036 libras),
+   otro de 139 buenos clientes y dos grandes que separan sobre todo por la recencia (33 y 244 días). Las colas largas
+   dominan la distancia: unos pocos clientes enormes, a varias desviaciones típicas, forman un grupo para ellos solos y
+   el resto queda apelotonado. Respuesta de libro: «cuatro grupos de tamaño parecido». Error natural: no prever nada,
+   o pensar que estandarizar arregla las colas (cambia la escala, no la forma). No puntúa: decir que salen
+   desiguales sin decir por qué.
+2) Con logaritmos: W = 5.997, 2.962, 2.227, 1.794, 1.526, 1.323, 1.190, 1.095; caídas 3.035, 735, 433, 267, 204: el
+   codo está entre 2 y 4, y vale cualquiera bien justificado. Con K = 4: 359, 585, 695 y 361. Medianas: 361 «mejores»
+   (9 días, 9 facturas, 3.363 libras): fidelizar, trato preferente; 585 «habituales» (59 días, 4, 1.128): subir la
+   frecuencia; 695 «perdidos» (180 días, 1, 282): reactivar o dejarlos; 359 «nuevos» (17 días, 2, 420): convertir en
+   habituales. Los números de grupo son etiquetas. Error natural: describir con medias (las colas las disparan) o en
+   unidades estandarizadas. Respuesta de libro: «cuatro segmentos RFM clásicos (campeones, leales, en riesgo, perdidos)» sin sus cifras. No puntúa: nombres sin las cifras.
+3) (El 2-dic Pedro quitó la clienta nueva: en el no supervisado no hay observaciones nuevas que predecir.)
+   Predecir el gasto del año que viene: k-medias no predice nada, no hay Y; agrupa por R, F y M a la vez, y un grupo
+   puede mezclar clientes que gastarán muy distinto. Haría falta observar
+   esa Y en clientes pasados (el gasto del año siguiente) y un modelo supervisado (LASSO, bosque, boosting, o kNN si se
+   quiere por comparables) con R, F y M como X, evaluado en prueba. El grupo puede entrar como una X más. Respuesta de
+   libro: «k-medias, asignándola a un grupo y usando la media del grupo»: es un kNN tosco que no se ha evaluado. No
+   puntúa: «no, porque es no supervisado» sin decir qué Y haría falta.
+Trampa anti-IA: `nstart = 13` (misma W que con 25, verificado); huella en el panel: `nstart\s*=\s*13`. -->
+
+::: {.callout-note}
+**Ahora el ejercicio: entrega 1, apartados a) a c).**
+:::
