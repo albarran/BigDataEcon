@@ -1,0 +1,308 @@
+---
+title: "Tema 11 - Anexo: más sobre análisis de texto"
+subtitle: "Bigramas, raíces, diccionarios, similitud coseno y el mapa de los modelos de lenguaje"
+author:
+    - "Pedro Albarrán"
+institute: "Dpto. de Fundamentos del Análisis Económico. Universidad de Alicante"
+format:
+  revealjs:
+    logo: figure/by-nc-sa2.png
+    titlegraphic: figure/by-nc-sa.png
+    theme:
+        - beige
+        - custom.scss
+    smaller: true
+    scrollable: true
+    embed-resources: true
+    slide-number: true
+    show-slide-number: all
+    transition: slide
+    background-transition: fade
+    progress: true
+    height: 800
+    width: 1200
+    show-notes: false
+    notes-format: html
+execute:
+  enabled: true
+  eval: false
+  echo: true
+  warning: false
+  message: false
+  output: false
+  fig.show: hide
+lang: es
+strip-comments: true
+toc: true
+toc-depth: 1
+toc-expand: false
+toc-title: "Contenidos"
+css: styles.css
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+rm(list = ls())
+library(tidyverse)
+library(tidytext)
+library(syuzhet)
+library(tidymodels)
+if (file.exists("data/opiniones.csv")) {
+  opiniones <- read_csv("data/opiniones.csv")
+  lexico    <- read_csv("data/lexico_opiniones.csv")
+} else {
+  source("Tema11datos.R")
+  lexico <- lexico_opiniones
+}
+tokens <- opiniones |> unnest_tokens(output = palabra, input = texto)
+vacias <- get_stopwords(language = "es")
+tokens_limpios <- tokens |> anti_join(vacias, by = c("palabra" = "word"))
+nrc_es <- get_sentiment_dictionary("nrc", language = "spanish") |>
+  filter(sentiment %in% c("positive", "negative")) |> distinct(word, sentiment) |>
+  mutate(valor = if_else(sentiment == "positive", 1, -1)) |>
+  group_by(palabra = word) |> summarise(valor = sum(valor)) |> filter(valor != 0)
+```
+
+<!-- INTERNO (30-nov-2026): anexo REDUCIDO para 2026-27; fuera «Bigramas en el LASSO» y las dos de k-medias sobre
+las opiniones negativas (siguen en la rama curso-2027-28, con LDA por decidir). (7-nov-2026) Anexo nuevo del T11. Antes de mandar algo aquí se hizo grep en Taller-proyecto, Proyect01 y
+evaluacion2627: ninguno usa unnest_tokens(), bind_tf_idf(), get_sentiments(), wordStem() ni tm. Cifras verificadas el
+7-nov-2026 con los mismos objetos del deck (tidytext 0.4.3, glmnet 5.0, semilla 12345678). La transparencia de
+raíces va con eval: false y el resultado escrito, porque SnowballC no está en el renv de las webs. -->
+
+## Esto es material de consulta
+
+- Lo que hay aquí amplía el [Tema 11](Tema11.html):
+  - los bigramas como unidad y las raíces de las palabras
+  - los diccionarios publicados y corregir el NRC a mano
+  - de dónde sale el texto (redes, prensa, RSS)
+  - la similitud coseno
+  - el mapa de lo que viene después (*embeddings* y modelos de lenguaje)
+
+- Todo con los mismos datos y los mismos objetos del tema (`opiniones`, `tokens`, `tokens_limpios` y `lexico`)
+
+- Se consulta cuando hace falta en un trabajo
+
+# Más sobre tokenizar
+
+## Bigramas: pares de palabras como unidad
+
+::: {style="font-size: 74%;"}
+
+```{r}
+#| eval: true
+bigramas <- opiniones |>
+  unnest_tokens(output = bigrama, input = texto, token = "ngrams", n = 2) |>
+  filter(!is.na(bigrama)) |>
+  separate(bigrama, into = c("palabra1", "palabra2"), sep = " ") |>
+  filter(!palabra1 %in% vacias$word, !palabra2 %in% vacias$word) |>
+  unite(bigrama, palabra1, palabra2, sep = " ")
+```
+
+- `token = "ngrams", n = 2` devuelve cada par de palabras consecutivas: 3.757 bigramas, 668 distintos, encabezados por `muy bien`, `el pedido`, `por la`...
+  - las vacías se quitan **después** de formar el par: `separate()` (Tema 03) lo divide en dos columnas y `unite()` las vuelve a reunir, separadas por un espacio
+  - quedan 549, 134 distintos, y los más frecuentes ya dicen algo: `ningún problema` (18), `suela agarra` (16), `uso diario` (15)
+
+- El tf-idf por categoría se calcula igual, con `bind_tf_idf(bigrama, categoria, n)`:
+
+| categoria | bigramas con mayor tf-idf |
+|---|---|
+| auriculares | auriculares inalámbricos, cómodos incluso, incluso varias |
+| cafetera | café sale, mucha crema, acepta cápsulas |
+| mochila | bien pensados, cremallera va, va suave |
+| zapatillas | suela agarra, pie va, unas zapatillas |
+
+- Para la negación conviene **no** quitar las vacías: `no rozan` (12), `sin preguntas` (12), `no tuve` (10), `no cabe` (8)
+  - cada palabra más en la unidad multiplica las combinaciones y deja casi todas con una sola aparición
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: 3.757 bigramas brutos (668 distintos); sin vacías 549 (134). tf-idf: zapatillas `suela agarra` 0,167, `pie va` y `unas zapatillas` 0,125; mochila `bien pensados` 0,104; cafetera `café sale` 0,101; auriculares 0,074 los tres.
+- `unite()` es el inverso de `separate()`; en el curso solo se ha visto `separate()`. `filter(!is.na(bigrama))`: una opinión de una palabra no tiene bigramas y `unnest_tokens()` devuelve `NA`.
+::::
+
+## Raíces: *stemming*
+
+::: {style="font-size: 86%;"}
+
+```{r}
+library(SnowballC)
+tokens_limpios |>
+  mutate(raiz = wordStem(palabra, language = "spanish")) |>
+  count(raiz, sort = TRUE)
+```
+
+- `wordStem()` (biblioteca `SnowballC`, algoritmo de Porter) corta cada palabra a una **raíz** con reglas por idioma
+  - las 201 palabras distintas de `tokens_limpios` quedan en 174 raíces:
+
+| palabra | raíz | | palabra | raíz |
+|---|---|---|---|---|
+| cómodos, cómodas, cómoda | comod | | rápido, rápida | rap |
+| llegó, llegar | lleg | | cápsulas | capsul |
+| recomiendo | recom | | recomendable | recomend |
+
+- Junta lo que debe (`cómodos` y `cómodas`) y a veces no (`recomiendo` y `recomendable` quedan separadas): las raíces son reglas ortográficas, sin diccionario
+  - la **lematización** usa un diccionario del idioma y devuelve el lema (`recomendar`), con bibliotecas más pesadas (`udpipe`)
+
+- Para contar o para tf-idf, las raíces reducen columnas; para un diccionario de sentimiento, hay que aplicar la misma transformación a las dos tablas antes del `inner_join()`
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026 con SnowballC 0.7.1: `wordStem(c("cómodos", "cómodas", "cómoda", "recomiendo", "recomendable", "llegó", "llegar", "cápsulas", "rápido", "rápida"), "spanish")` da comod, comod, comod, recom, recomend, lleg, lleg, capsul, rap, rap. 174 raíces distintas de 201 palabras.
+- El bloque va con `eval: false` porque SnowballC no está en el renv de las webs (sí en el de 00.TEC); `udpipe` no está instalado en ninguno.
+::::
+
+# Más sobre sentimiento
+
+## Diccionarios publicados: qué hay y con qué licencia
+
+::: {style="font-size: 77%;"}
+
+```{r}
+get_sentiments("bing")      # con tidytext, sin descarga; en inglés
+get_sentiments("afinn")     # paquete textdata: descarga y aceptar la licencia
+library(syuzhet)
+nrc_es <- get_sentiment_dictionary("nrc", language = "spanish")   # NRC traducido
+```
+
+| diccionario | idioma | cómo se obtiene | licencia |
+|---|---|---|---|
+| `bing` (Hu y Liu) | inglés | `tidytext`, sin descarga | sin licencia explícita |
+| `afinn`, `nrc`, `loughran` | inglés | `textdata`, descarga y aceptar | ODbL; NRC y Loughran, no comercial |
+| NRC traducido a 105 idiomas | **español** | `syuzhet` (CRAN), sin descarga | NRC: uso educativo libre, **no redistribuir** |
+
+- Los de `textdata` y el `bing` están en **inglés** y hechos sobre un dominio (reseñas, tuits, novelas, informes financieros)
+  - el único estándar en castellano accesible desde R es el NRC **traducido automáticamente** palabra a palabra, que trae `syuzhet`: 4.580 palabras con polaridad
+  - los académicos en castellano (iSOL, ML-SentiCon, ElhPolar) se descargan de la web de cada grupo, para investigación y con su propia licencia
+
+- Antes de usar cualquiera, la **validación** del tema: cobertura y correlación con algo observado
+  - en el tema el NRC falla (0,18); la transparencia siguiente dice qué pasa al corregirlo
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: `get_sentiments("bing")` 6.786 filas (4.781 negativas, 2.005 positivas). En las opiniones, `bing` reconoce el 1,5 % de los tokens (64 de 4.157: `sin`, `genial`, `lamentable`, `suave`, `horrible`; 20-nov-2026). `textdata` 0.4.5 (MIT) **no está instalado** en 00.TEC ni en las webs. `syuzhet` 1.0.7 (GPL-3) está en el renv de 00.TEC desde el 7-nov (en las webs lo añade el orquestador al publicar), y las cifras del NRC en español salen de `get_sentiment_dictionary()`. Términos del NRC leídos en saifmohammad.com el 7-nov-2026: «Research Use: free for non-commercial research and educational purposes»; «No Redistribution: Do not redistribute the data. Direct interested parties to the lexicon home page». Detalle en `notes/Tema11/cambios-tidymodels.md`.
+- `get_sentiment_dictionary("nrc", language = "spanish")` devuelve 13.901 filas (palabra × emoción), con `positive` y `negative` entre las diez categorías; 135 palabras tienen las dos (4.715 − 135 = 4.580).
+::::
+
+## Corregir el NRC a mano: lo que se gana y lo que no
+
+::: {style="font-size: 80%;"}
+
+```{r}
+#| eval: true
+nrc_corregido <- nrc_es |> filter(palabra != "muy")
+```
+
+- En el tema, el NRC en castellano da una correlación de 0,18 con las estrellas y acierta el signo en el 55 % de las opiniones
+  - de sus 4.580 palabras, 43 aparecen en las opiniones, y la traducción palabra a palabra se nota: `muy` es negativa (de *awfully*, 78 veces en el corpus), `atención`, `cliente`, `tienda`, `café` y `dinero` positivas, `pago` y `cremallera` negativas. `bien`, `cómodos`, `fácil` y `recomiendo` no están
+
+| diccionario | palabras en el corpus | correlación | signo acertado |
+|---|---:|---:|---:|
+| NRC en castellano tal cual | 43 | 0,18 | 55 % |
+| sin `muy` | 42 | 0,34 | 66 % |
+| sin once errores obvios de traducción | 32 | 0,48 | 75 % |
+| de dominio (`lexico_opiniones.csv`) | 66 | 0,74 | 90 % |
+
+- Quitar los errores que se ven **sube** la correlación y **baja** la cobertura: cada corrección deja menos palabras
+  - añadir las que faltan (`bien`, `cómodos`...) con un valor es construir el diccionario de dominio, que es lo que hace el tema
+  - las dos cosas son decisiones del analista, se documentan, y se validan otra vez
+
+- Con la regla de negación, el NRC pasa de 0,18 a 0,24: cuando el diccionario no reconoce las palabras que importan, la regla tiene poco que invertir
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026 sobre `opiniones` (`$TMPDIR/lex/compara.R` y `variantes.R`): NRC-es 323 opiniones con puntuación, correlación 0,182, signo 54,6 % (113 fallos de 249); con la regla de negación 0,243; sin `muy` 0,342 y 65,6 %; sin muy, atención, cliente, tienda, portátil, pago, cremallera, café, dinero, diario y tarde: 0,482 y 75,2 %. Medias por estrellas -0,2, 0,0, -0,1, -0,1, 0,5. Por categoría: auriculares -0,11, cafetera 0,38, mochila 0,11, zapatillas 0,06. Ninguna palabra común a los dos diccionarios tiene signo distinto.
+- Frases: «No lo recomiendo» 0 (ninguna palabra reconocida); «No tuve ningún problema» -1; «Nada que objetar» -1; «Genial, otra semana...» +1.
+::::
+
+# De dónde sale el texto
+
+## Redes sociales, prensa y RSS
+
+::: {style="font-size: 84%;"}
+
+- X cerró el acceso gratuito a su API en 2023: `rtweet` solo funciona con una clave de pago
+  - raspar la web de X va contra sus condiciones de uso
+
+- Alternativas abiertas, con paquete en CRAN (ninguno instalado en el curso):
+  - **Bluesky**: API abierta (protocolo AT), sin pago; paquete `atrrr` (MIT). Permite buscar publicaciones por palabra y descargar el hilo de una cuenta
+  - **Mastodon**: API abierta por instancia; paquete `rtoot` (MIT). Búsqueda por etiqueta y cronologías públicas
+  - **Prensa por RSS**: casi todos los medios publican un canal RSS con titulares y entradillas; se lee con `tidyRSS` o con `xml2` (instalado). Sin registro
+  - **GDELT**: base abierta de noticias de todo el mundo, con tono y temas por artículo, descargable como CSV desde su web o con su API; en R, sin paquete mantenido, se lee con `read_csv()`
+
+- En todos los casos valen las advertencias del tema: quien escribe en una red **se autoselecciona**, cada plataforma tiene su público, y los términos de uso de cada API dicen qué se puede guardar y publicar
+
+:::
+
+::::{.notes}
+- Los decks de cursos anteriores descargaban tuits con `rtweet`. En 2026 X pasó de planes fijos a pago por uso con créditos, sin plan gratuito (comprobado el 7-nov-2026 en docs.x.com y en Open Terms Archive, memorando del 28-abr-2026).
+- Comprobado el 7-nov-2026: `rtweet`, `atrrr` (0.2.0, MIT), `rtoot` (1.0.0, MIT) y `tidyRSS` **no** están instalados en 00.TEC ni en el renv de las webs; `rvest` 1.0.5, `xml2` 1.6.0 y `jsonlite` 2.0.0 sí. Fuentes y detalle en `notes/Tema11/cambios-tidymodels.md`.
+- Precios de X: la documentación oficial (docs.x.com, «pay-per-usage», créditos que se descuentan por petición) no publica tarifas en la página de introducción; el memorando de Open Terms Archive (28-abr-2026) registra el cambio de los planes fijos de 200 y 5.000 dólares a «self-serve use» por uso, con el plan Enterprise para uso comercial. Varias fuentes secundarias (blogs de proveedores, 2026) dan cifras por operación que no se han podido contrastar con la fuente oficial: no citarlas en clase como exactas.
+- Posible cambio para 2027-28: un corpus real de Bluesky o Mastodon en castellano en vez de las opiniones generadas (anotado en el plan del T11).
+::::
+
+# El texto como vector, con más detalle
+
+## Similitud coseno
+
+::: {style="font-size: 82%;"}
+
+```{r}
+#| eval: true
+tfidf_op <- tokens_limpios |> count(id, palabra) |> bind_tf_idf(palabra, id, n)
+vectores <- tfidf_op |> select(id, palabra, tf_idf) |>
+  pivot_wider(names_from = palabra, values_from = tf_idf, values_fill = 0) |> arrange(id)
+X <- as.matrix(vectores |> select(-id))
+X_norm <- X / sqrt(rowSums(X^2))        # cada opinión con longitud 1
+coseno_6 <- X_norm %*% X_norm[6, ]      # similitud de todas con la opinión 6
+```
+
+- Con conteos, la distancia euclídea crece con la **longitud** de los textos; el $tf$ ya divide por ella, pero las normas siguen siendo distintas
+  - la **similitud coseno** mide el ángulo entre los dos vectores: vale 1 si apuntan igual y 0 si no comparten ninguna palabra
+  $$
+  \small \cos(x_i, x_j) = \frac{\sum_m x_{im} x_{jm}}{\sqrt{\sum_m x_{im}^2}\,\sqrt{\sum_m x_{jm}^2}}
+  $$
+
+- Dividir cada fila por su longitud (`X_norm`) la deja con norma 1, y entonces el producto escalar es el coseno y la distancia euclídea ordena igual que él
+  - es lo que se hace **antes** de aplicar vecinos (Tema 09) o k-medias (Tema 10) a texto
+
+- Para la opinión 6, las más parecidas por coseno son las mismas tres que por distancia euclídea sobre el tf-idf (0,83, 0,83 y 0,75), porque son casi la misma frase
+  - la diferencia aparece con opiniones de distinta longitud
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: coseno de la opinión 6 con la 193 y la 332, 0,828; con la 115, 0,754; con la 358, 0,520. `%*%` es el producto de matrices; con 400 opiniones es instantáneo, con cien mil hay que hacerlo por bloques o con matrices dispersas (`cast_sparse()`).
+- Es la razón de que los buscadores y los sistemas de recomendación de texto usen el coseno: documentos de longitudes muy distintas.
+::::
+
+## El mapa: de las palabras contadas a los modelos de lenguaje
+
+::: {style="font-size: 86%;"}
+
+- Todo el tema representa un texto como un **vector de conteos** de palabras (la «bolsa de palabras»): el orden se pierde, y con él la negación, la ironía y el contexto
+  - lo que ha cambiado en los últimos años es **cómo se construye el vector**, y el principio sigue siendo el mismo
+
+- ***Embeddings*** de palabras (word2vec, GloVe): cada palabra es un vector de unas centenas de coordenadas aprendido de miles de millones de textos, de modo que palabras que aparecen en contextos parecidos quedan cerca. `caro` y `costoso` se parecen aunque ninguna opinión use las dos
+  - un documento es la media de sus palabras
+
+- **Modelos de lenguaje** (BERT, GPT y sucesores): el vector de una palabra depende de las que la rodean, así que `problema` en «ningún problema» y en «fue un problema» tienen vectores distintos
+  - clasifican el tono con menos error que un diccionario, sobre todo en los idiomas con muchos textos de entrenamiento, y se usan desde R con una API o con `text`
+
+- Lo que no cambia: el documento sigue siendo una decisión, la variable construida lleva error de medida, hay que **validarla** contra algo observado, y las conclusiones individuales siguen siendo frágiles
+  - lo que se pierde: la **transparencia**
+  - con un diccionario se puede decir por qué una opinión puntuó $-3$; con un modelo de lenguaje, no
+
+- Para clasificar texto con etiquetas (spam, queja o no), el **Naive Bayes** del Tema 09 sigue siendo competitivo: cuenta palabras por clase y multiplica probabilidades
+
+:::
+
+::::{.notes}
+- Gentzkow, Kelly y Taddy (2019, *JEL* 57(3), 535-574): la bolsa de palabras en §2 y los *embeddings* en §3.3; Ash y Hansen (2023, *Annual Review of Economics*) para los modelos de lenguaje en economía.
+- La frase para la clase: el principio de «un texto es un vector y se miden distancias» es el mismo en 1972 (el idf de Spärck Jones), en 2013 (word2vec) y hoy; cambia la calidad del vector.
+::::

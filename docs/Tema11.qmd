@@ -1,0 +1,719 @@
+---
+title: "Tema 11 - Análisis de texto"
+subtitle: "Convertir opiniones de clientes en variables: texto ordenado, tf-idf y sentimiento"
+author:
+    - "Pedro Albarrán"
+institute: "Dpto. de Fundamentos del Análisis Económico. Universidad de Alicante"
+format:
+  revealjs:
+    logo: figure/by-nc-sa2.png
+    titlegraphic: figure/by-nc-sa.png
+    theme:
+        - beige
+        - custom.scss
+    smaller: true
+    scrollable: true
+    embed-resources: true
+    slide-number: true
+    show-slide-number: all
+    transition: slide
+    background-transition: fade
+    progress: true
+    height: 800
+    width: 1200
+    show-notes: false
+    notes-format: html
+execute:
+  enabled: true
+  eval: false
+  echo: true
+  warning: false
+  message: false
+  output: false
+  fig.show: hide
+  cache: true
+knitr:
+  opts_chunk:
+    autodep: true
+lang: es
+strip-comments: true
+toc: true
+toc-depth: 1
+toc-expand: false
+toc-title: "Contenidos"
+css: styles.css
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+#| cache: false
+
+# Elimino todo del Entorno
+rm(list = ls())
+
+# Cargo bibliotecas necesarias
+library(tidyverse)
+library(tidytext)
+library(syuzhet)
+library(tidymodels)
+
+# Mientras opiniones.csv y lexico_opiniones.csv no estén en data/ (ni en 00datos), el deck construye
+# los datos desde el generador; con los CSV en su sitio, los lee. La transparencia «Los datos» enseña
+# el read_csv().
+if (file.exists("data/opiniones.csv")) {
+  opiniones <- read_csv("data/opiniones.csv")
+  lexico    <- read_csv("data/lexico_opiniones.csv")
+} else {
+  source("Tema11datos.R")
+  lexico <- lexico_opiniones
+}
+```
+
+<!-- INTERNO (30-nov-2026). VERSIÓN REDUCIDA para 2026-27 (Pedro, 30-nov): ideas principales y código básico, sin
+prácticas ni entregas, con anexo reducido. Solo ECO (el T11 no se da en ADE ni MKT). La versión completa (tres
+prácticas, tres entregas, anexo entero) está en la rama curso-2027-28, etiqueta completos-T09-T11-2026-11-30, con la
+revisión de Fable, Codex y Gemini pendiente de aplicar allí. De esa revisión, aquí ya van: 135 palabras con las dos
+polaridades (no 719), `unnest_tokens()` corta por límites de palabra, el +1 del idf puede cambiar el orden, el
+diccionario de dominio se escribió viendo también las opiniones de prueba. Datos: `opiniones.csv` (400) y
+`lexico_opiniones.csv` (73 palabras), de `Tema11datos.R` (semilla 2031). Cifras verificadas el 7, el 20 y el 24-nov
+(`notes/Tema11/cifras-2026-11-24/`). Tiempo: una sesión y algo; si sobra, se ejecuta el código en clase. -->
+
+# El texto como dato
+
+## Convertir texto en variables
+
+::: {style="font-size: 88%;"}
+
+- Buena parte de la información de una empresa llega **escrita**: opiniones de clientes, quejas, correos, descripciones de productos, ofertas de empleo, prensa económica
+
+- Es abundante y barata, y **no está estructurada**: no hay filas, ni columnas, ni variables
+  - un **corpus** es un conjunto de textos ordenado para analizarlo
+
+- Lo que cambia respecto a los temas anteriores es el principio del proceso: hay que **convertir el texto en variables**. Con ellas se puede:
+  - **describir** de qué habla cada grupo de textos (Tema 04)
+  - **medir** algo que nadie ha registrado como número, como el tono de una opinión
+  - **predecir** con los modelos del curso (Temas 06 y 07)
+
+- Cada paso de la conversión es una **decisión del analista** y cambia el resultado
+  - la variable construida lleva **error de medida**, y hay que validarla contra algo observado
+
+:::
+
+::::{.notes}
+- Silge y Robinson, *Text Mining with R* (2017), cap. 1 a 3: el enfoque de «texto ordenado» que sigue el tema. Gentzkow, Kelly y Taddy, «Text as Data», *JEL* 57(3), 2019, 535-574: el esquema en tres pasos, representar el texto como una matriz $C$, predecir con ella la variable de interés $\hat V$ y usar $\hat V$ en el análisis posterior.
+- Ejemplos económicos para contar: el índice de incertidumbre de política económica de Baker, Bloom y Davis (frecuencia de palabras en prensa); el tono de los comunicados de un banco central; las habilidades demandadas en ofertas de empleo (Deming y Kahn); precios hedónicos con descripciones de productos.
+- La frase para la clase: el texto acaba siendo **una variable más**, con la diferencia de que la hemos construido nosotros.
+- Del legado (`Tema12text.Rmd`): «un *corpus* lingüístico: un conjunto de textos estructurado y ordenado para ser analizado».
+::::
+
+## Los datos: las opiniones de la tienda online
+
+::: {style="font-size: 76%;"}
+
+```{r}
+opiniones <- read_csv("data/opiniones.csv")
+```
+
+- `opiniones.csv`: las **400 opiniones** que los clientes de una tienda online dejaron en su web sobre cuatro productos (`categoria`: cafetera, auriculares, zapatillas y mochila)
+  - con la **valoración en estrellas** (`estrellas`, de 1 a 5) y el `texto`, de una a tres frases:
+
+| categoria  | estrellas | texto                                                                     |
+|------|---|--------------------------|
+| zapatillas | 2 | La suela se despegó a las tres semanas. Una decepción. No lo recomiendo. |
+| cafetera   | 4 | Nada que objetar. Envío rápido y bien avisado por mensaje.                |
+
+- La tienda quiere tres cosas:
+  - saber **de qué se quejan** los clientes de cada producto
+  - **medir el tono** de las opiniones para seguirlo cada mes
+  - **predecir** la valoración de las que lleguen sin estrellas (correos, redes sociales)
+
+- El texto dice cosas que las estrellas no dicen: de qué se queja cada cliente, qué falla en cada producto
+  - y cuando hay que medir el tono, las estrellas permiten comprobar si la medida coincide con la valoración
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: 400 filas; 117 cafeteras, 78 auriculares, 101 zapatillas, 104 mochilas; estrellas 148/78/26/65/83 (media 3,4; por categoría de 3,2 a 3,5); 158 opiniones de una frase, 164 de dos y 78 de tres; de 2 a 24 palabras (mediana 10).
+- Los datos salen de `Tema11datos.R`: no se dice en clase, y el fichero no se publica (ahí está la regla que une texto y estrellas).
+- Las tres preguntas de la tienda son el guion del tema: describir (tf-idf), medir (diccionario) y predecir (LASSO sobre palabras).
+::::
+
+# Texto ordenado
+
+## Tokenizar: una fila por palabra y documento
+
+::: {style="font-size: 86%;"}
+
+```{r}
+#| eval: true
+tokens <- opiniones |>
+  unnest_tokens(output = palabra, input = texto)
+```
+
+- El principio de datos ordenados del Tema 03, aplicado al texto: una fila por observación
+  - la observación es el **token**, aquí una palabra
+  - el **documento** es la unidad que agrupa tokens: una opinión
+
+- `unnest_tokens()` (biblioteca `tidytext`) parte la columna `texto` en una fila por palabra y **conserva las demás columnas** de la opinión
+  - de 400 filas se pasa a **4.157**, con 245 palabras distintas:
+
+| id | categoria | estrellas | palabra |
+|---:|---|---:|---|
+| 1 | mochila | 4 | buena |
+| 1 | mochila | 4 | relación |
+| 1 | mochila | 4 | calidad |
+| 1 | mochila | 4 | precio |
+| 2 | cafetera | 5 | el |
+
+- Con esa tabla, todo lo que sigue es `dplyr`: `count()`, `filter()`, `group_by()` y los `join()` del Tema 03
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: `nrow(tokens)` 4.157; `n_distinct(tokens$palabra)` 245; la opinión más corta tiene 2 tokens y la más larga 24.
+- `unnest_tokens(output, input)`: el primer argumento es el nombre de la columna nueva y el segundo la columna de texto. Por defecto `token = "words"`.
+- La alternativa son las matrices documento-término y los objetos `corpus` de `tm` o `quanteda`: más compactos y con funciones propias para todo. Con la tabla ordenada no hace falta aprenderlas.
+- En código ajeno (y en el deck del curso pasado, con tuits): `tm`. `Corpus(VectorSource(texto))` crea el corpus; `tm_map(corpus, content_transformer(tolower))`, `removePunctuation`, `removeNumbers` y `removeWords, stopwords("spanish")` limpian; `TermDocumentMatrix()` cuenta; `wordcloud()` dibuja la nube de palabras, que ordena por frecuencia (lo obvio, transparencia «Frecuencias») y no permite comparar tamaños. `tidy(dtm)` convierte esa matriz en la tabla ordenada y `cast_dtm()` hace el camino inverso. `quanteda` es la alternativa moderna a `tm`, con objetos propios. `tm` y `wordcloud` no están en el renv.
+::::
+
+## Tokenizar es decidir
+
+::: {style="font-size: 86%;"}
+
+- `unnest_tokens()` ya ha tomado tres decisiones sin preguntar: pasa a **minúsculas**, quita la **puntuación** y corta en **palabras**
+  - con `"Llegó en 2 días. ¡Muy bien! Precio: 39,90 €"` devuelve `llegó`, `en`, `2`, `días`, `muy`, `bien`, `precio` y `39,90`
+
+- Cada decisión define **qué variable se está midiendo**, y en un texto económico puede ser justo la información que importa:
+  - minúsculas: `Cambio` (una empresa) y `cambio` pasan a ser lo mismo
+  - puntuación y números: `12 %`, `39,90 €` o una referencia de producto se pierden o se deforman; si hacen falta, se extraen **antes** de tokenizar
+  - la **unidad**: una palabra suelta pierde `ningún problema`, `mala calidad` o `banco central`
+    - con `token = "ngrams", n = 2` se tokeniza en [**bigramas**](Tema11anexo.html#bigramas-pares-de-palabras-como-unidad), pares de palabras consecutivas
+  - las **raíces**: `cómodos`, `cómodas` y `cómoda` cuentan como tres palabras
+    - el [*stemming*](Tema11anexo.html#raíces-stemming) las corta a `comod`, con errores propios del castellano
+
+- Se documentan igual que la construcción de cualquier variable: qué se quitó y qué unidad se usó
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026 con `tibble(texto = "Llegó en 2 días. ¡Muy bien! Precio: 39,90 €") |> unnest_tokens(palabra, texto)`: ocho tokens, `39,90` se queda junto porque la coma entre cifras no se trata como puntuación, y el símbolo del euro desaparece.
+- Bigramas en el corpus: 3.757, 668 distintos (frente a 245 palabras). Los más frecuentes son `muy bien` (42), `el pedido`, `por la`... Están en el anexo.
+- `unnest_tokens()` corta por los límites de palabra de Unicode (`stringi::stri_split_boundaries()`), no solo por espacios.
+- `SnowballC::wordStem(language = "spanish")` deja 174 raíces de 201 palabras; `recomiendo` → `recom` y `recomendable` → `recomend` siguen separadas: el ejemplo de error.
+::::
+
+## Palabras vacías
+
+::: {style="font-size: 86%;"}
+
+```{r}
+#| eval: true
+vacias <- get_stopwords(language = "es")                      # 308 palabras
+tokens_limpios <- tokens |> anti_join(vacias, by = c("palabra" = "word"))
+```
+
+- Las palabras más frecuentes de cualquier texto son artículos, preposiciones y verbos auxiliares: `el` (245 veces), `la`, `y`, `es`, `de`...
+  - aparecen en casi todos los documentos y apenas distinguen ninguno
+  - son las **palabras vacías** (*stop words*)
+
+- `get_stopwords()` devuelve una lista estándar para el idioma, con la columna `word`
+  - el `anti_join()` del Tema 03 se queda con las filas de `tokens` que **no** están en ella
+  - de 4.157 tokens quedan **2.160**, con 201 palabras distintas
+
+- La lista es una decisión, y hay que **mirarla**
+  - la del castellano incluye `no`, `ni`, `sin`, `nada`, `poco`, `muy` y `más`: justo las palabras que **invierten o gradúan** una opinión
+  - para contar de qué se habla conviene quitarlas; para medir el tono, se verá que conviene conservarlas
+
+- En un dominio concreto se amplía (`producto`, `pedido`, `tienda` pueden sobrar) o se recorta, y se dice cuál se usó
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: `nrow(vacias)` 308 (fuente `snowball`); `nrow(tokens_limpios)` 2.160 y 201 palabras distintas. `no` aparece 87 veces en el corpus, quinta palabra más frecuente.
+- `tuve` también está en la lista (formas de «tener»): por eso «No tuve ningún problema» se queda en `ningún problema` tras limpiar.
+- `stopwords::stopwords("es", source = "nltk")` da otra lista (313), con otras palabras: la lista «estándar» depende de la fuente.
+::::
+
+## Frecuencias: lo frecuente es lo obvio
+
+::: {style="font-size: 80%;"}
+
+```{r}
+#| eval: true
+frecuencias <- tokens_limpios |>
+  mutate(grupo = if_else(estrellas >= 4, "4 o 5 estrellas", "1 a 3 estrellas")) |>
+  count(grupo, palabra) |>
+  group_by(grupo) |> mutate(prop = n / sum(n)) |> ungroup() |>
+  arrange(grupo, desc(n))
+```
+
+:::: {.columns}
+::: {.column width=50%}
+
+| 1 a 3 estrellas | $n$ | prop. |
+|---|---:|---:|
+| llegó | 20 | 2,2 % |
+| malo | 19 | 2,1 % |
+| caja | 17 | 1,9 % |
+| atención | 16 | 1,8 % |
+| pedido | 16 | 1,8 % |
+
+:::
+::: {.column width=50%}
+
+| 4 o 5 estrellas | $n$ | prop. |
+|---|---:|---:|
+| bien | 50 | 4,0 % |
+| rápido | 32 | 2,5 % |
+| compra | 31 | 2,5 % |
+| excelente | 29 | 2,3 % |
+| problema | 27 | 2,1 % |
+
+:::
+::::
+
+- Lo más frecuente dice **de qué va** el corpus (envíos, atención, compras) y poco de qué opina cada grupo
+  - `llegó` es la primera en un grupo y la sexta en el otro
+
+- Los grupos tienen distinto tamaño (904 y 1.256 tokens): se comparan **proporciones** (`prop`), como en las tablas del Tema 04
+
+- `problema` es la quinta palabra de las opiniones de 4 y 5 estrellas
+  - está en «no tuve ningún problema» y en «resolvieron mi problema»: una palabra suelta no sabe en qué frase estaba
+  - vuelve más adelante, al medir el tono con la negación
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: 174 opiniones de 1 a 3 estrellas (904 tokens limpios) y 226 de 4 o 5 (1.256). `problema`: 4 veces en 1 a 3 y 27 en 4 o 5; `bien`: 5 y 50; `llegó`: 20 y 26.
+- La ley de Zipf, si alguien pregunta: unas pocas palabras concentran la masa y una cola larga aparece una vez. Aquí 201 palabras distintas para 2.160 tokens, y las 10 más frecuentes son el 16 %.
+- Las tablas son `frecuencias |> group_by(grupo) |> slice_head(n = 5)`.
+::::
+
+# De la frecuencia a la relevancia: tf-idf
+
+## La idea de tf-idf
+
+::: {style="font-size: 86%;"}
+
+- La pregunta ahora es otra: qué palabras **caracterizan** a un documento frente al resto
+  - lo frecuente en todos no caracteriza a ninguno, y hace falta una medida que lo descuente
+
+- **Frecuencia de término** (*term frequency*): el peso de la palabra $t$ dentro del documento $d$, su número de apariciones $n_{t,d}$ entre el total de palabras del documento
+  $$
+  \small tf(t,d) = \frac{n_{t,d}}{\sum_{t'} n_{t',d}}
+  $$
+
+- **Frecuencia inversa de documento**: con $N$ documentos, de los que $n_t$ contienen la palabra,
+  $$
+  \small idf(t) = \log \frac{N}{n_t} \qquad\qquad tf\_idf(t,d) = tf(t,d) \times idf(t)
+  $$
+
+- Es alto cuando la palabra es frecuente **en ese documento** y rara **en el resto**
+  - si aparece en todos los documentos, $idf = \log 1 = 0$ y la palabra se apaga sola, sin lista de palabras vacías
+
+- Con las cuatro categorías como documentos, `cápsulas` aparece 23 veces entre las 652 palabras de las cafeteras y en ninguna otra categoría: $tf = 23/652 = 0{,}035$, $idf = \log(4/1) = 1{,}386$ y $tf\_idf = 0{,}049$
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026 con `tokens_limpios |> count(categoria, palabra) |> bind_tf_idf(palabra, categoria, n)`: `cápsulas`, $n$ = 23, $tf$ = 0,0353, $idf$ = 1,386, $tf\_idf$ = 0,0489. Tokens limpios por categoría: auriculares 467, cafetera 652, mochila 503, zapatillas 538.
+- Silge y Robinson, cap. 3. El logaritmo es natural en `bind_tf_idf()`; otras implementaciones suman 1 al denominador o al cociente, y eso cambia las cifras y puede cambiar el orden (con $N = 4$, $n_t$ de 1 y 2 y $tf$ de 0,4 y 0,6: 0,555 frente a 0,416 con `log(N/n)`, y 0,644 frente a 0,659 con `log(1 + N/n)`). Cambiar la base del logaritmo solo cambia la escala.
+- tf-idf es una medida heurística: no hay modelo, ni parámetros, ni errores estándar.
+::::
+
+## `bind_tf_idf()`: qué distingue a cada producto
+
+::: {style="font-size: 80%;"}
+
+```{r}
+#| eval: true
+tfidf_cat <- tokens_limpios |>
+  count(categoria, palabra) |>
+  bind_tf_idf(term = palabra, document = categoria, n = n) |>
+  arrange(categoria, desc(tf_idf))
+```
+
+| categoria   | palabras con mayor tf-idf                        | tf-idf        |
+|-----|--------------|-----:|
+| auriculares | bluetooth, cancelación, funciona, graves, sonido | 0,039 a 0,027 |
+| cafetera | cápsulas, agua, café, calentar, sale | 0,049 a 0,028 |
+| mochila | portátil, tirantes, cabe, acolchados, cremallera | 0,058 a 0,033 |
+| zapatillas | suela, caminar, rozan, agarra, talla | 0,054 a 0,036 |
+
+- `bind_tf_idf()` recibe la tabla de conteos y añade `tf`, `idf` y `tf_idf`
+  - pide qué columna es el **término**, cuál el **documento** y cuál el conteo
+
+- La tabla responde a la primera pregunta de la tienda: de qué se habla en cada producto y no en los otros
+  - en las zapatillas, de la suela y de si rozan; en la cafetera, de las cápsulas y el agua
+
+- 83 palabras tienen tf-idf **cero** en las cuatro categorías: `bien`, `llegó`, `rápido`, `excelente`, `problema`...
+  - tf-idf dice **qué distingue**, y una palabra que distingue poco puede ser la más importante
+
+- Qué es un documento lo decide el analista: con cada **opinión** como documento (`document = id`), la tabla es otra
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026 (`slice_max(tf_idf, n = 5, with_ties = FALSE)` por categoría): auriculares bluetooth 0,0386, cancelación, funciona, graves y sonido 0,0267; cafetera cápsulas 0,0489, agua 0,0468, café 0,0383, calentar y sale 0,0276; mochila portátil 0,0579, tirantes 0,0551, cabe 0,0441, acolchados y cremallera 0,0331; zapatillas suela 0,0541, caminar 0,0515, rozan 0,0490, agarra 0,0412, talla 0,0361. `tf_idf == 0`: 83 palabras distintas.
+- Ojo con `slice_max()`: conserva los empates (`with_ties = TRUE`) y con cuatro documentos casi todo empata.
+- Con cada opinión como documento (verificado el 7-nov-2026): $idf$ toma 33 valores, de 2,0 a 6,0; encabezan `recomendable` (3,79), `decepción` (3,59) y `objetar` (3,28), de opiniones con una sola palabra útil («Muy recomendable»), cuyo $tf$ vale 1. tf-idf es un heurístico descriptivo: sin parámetros ni errores estándar.
+- `rozan` es una queja y `agarra` un elogio: tf-idf no sabe de signos, solo de qué se habla.
+::::
+
+# Sentimiento con diccionario
+
+## Un diccionario y una suma
+
+::: {style="font-size: 76%;"}
+
+```{r}
+#| eval: true
+nrc_es <- get_sentiment_dictionary("nrc", language = "spanish") |>
+  filter(sentiment %in% c("positive", "negative")) |> distinct(word, sentiment) |>
+  mutate(valor = if_else(sentiment == "positive", 1, -1)) |>
+  group_by(palabra = word) |> summarise(valor = sum(valor)) |> filter(valor != 0)
+sentimiento_nrc <- tokens |>
+  inner_join(nrc_es, by = "palabra") |>
+  group_by(id, categoria, estrellas) |>
+  summarise(puntuacion = sum(valor), n_pal = n(), .groups = "drop")
+```
+
+- La segunda pregunta de la tienda: **medir el tono** de cada opinión con un número, su **polaridad**
+  - un **diccionario** (léxico) asigna a cada palabra un valor fijo, decidido de antemano por quien lo construyó
+
+- Uno de los más usados es el **NRC** (Mohammad y Turney), traducido automáticamente a 105 idiomas
+  - en castellano, **4.580 palabras** con polaridad; lo trae el paquete `syuzhet`
+  - `distinct()` quita las filas repetidas; `filter(valor != 0)`, las 135 palabras positivas y negativas a la vez
+
+- El análisis de sentimiento es **un `inner_join()` y un `sum()`**: cada palabra del diccionario aporta su valor
+  - nada se estima con nuestros datos
+  - la opinión 2 suma `limpiar` (1), `problema` ($-1$) y `dinero` (1): $+1$
+
+- La **cobertura** es la parte de los tokens que el diccionario reconoce: el **15 %**
+  - `n_pal` cuenta las palabras reconocidas de cada opinión; 323 opiniones tienen alguna
+  - `muy` es negativa (traducción de *awfully*) y `bien`, `fácil` y `recomiendo` no están
+
+- La tabla se hace con `tokens`, sin quitar las vacías, porque `no` y `nada` harán falta
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026 con syuzhet 1.0.7: `get_sentiment_dictionary("nrc", language = "spanish")` 13.901 filas; con `positive`/`negative` 4.715 palabras, 135 con las dos (4.715 − 135 = 4.580), 786 pares repetidos; `nrc_es` 4.580 (1.931 positivas, 2.649 negativas), 213 son expresiones de varias palabras. 43 están en el corpus. Sin el `distinct()`, 4.608 palabras y `rápido` vale 2: la traducción repite filas.
+- `sentimiento_nrc`: 323 opiniones; cobertura 0,147. Opinión 2: limpiar +1, problema -1, dinero +1 = +1; opinión 6: decepción -1; opinión 9: nada -1, rápido +1 = 0.
+- NRC: 14.000 palabras en inglés con polaridad y ocho emociones. El `distinct()` y el `filter(valor != 0)` quitan las filas repetidas de la traducción y las palabras que salen positivas y negativas a la vez. De las 4.580, solo 43 aparecen en las opiniones; `muy` sale 78 veces, y `atención`, `cliente` y `tienda` son positivas. Términos (saifmohammad.com, 7-nov-2026): uso educativo libre; «Do not redistribute the data». Por eso el alumno instala `syuzhet` y el CSV no está en la web. `get_sentiments("bing")` viene con `tidytext` (inglés); `afinn` y `nrc` piden `textdata` y una descarga: anexo.
+::::
+
+## Validar contra lo observado
+
+::: {style="font-size: 84%;"}
+
+:::: {.columns}
+::: {.column width=42%}
+
+```{r}
+#| eval: true
+#| output: true
+#| echo: false
+#| fig-width: 4.2
+#| fig-height: 3.6
+ggplot(sentimiento_nrc, aes(factor(estrellas), puntuacion)) +
+  geom_boxplot(fill = "grey90") +
+  labs(x = "estrellas", y = "puntuación NRC") +
+  theme_minimal()
+```
+
+::: {style="font-size: 80%;"}
+<details>
+<summary>Código del gráfico</summary>
+
+```{r}
+ggplot(sentimiento_nrc,
+       aes(factor(estrellas), puntuacion)) +
+  geom_boxplot()
+```
+
+</details>
+:::
+
+:::
+::: {.column width=58%}
+
+```{r}
+#| eval: true
+cor(sentimiento_nrc$puntuacion,
+    sentimiento_nrc$estrellas)
+sentimiento_nrc |> group_by(categoria) |>
+  summarise(tono = mean(puntuacion), n = n())
+```
+
+- Aquí las estrellas son una valoración observada del mismo tono
+  - **validar** es contrastar la variable construida con algo que no hemos construido (estrellas, devoluciones, bajas)
+
+- Correlación con las estrellas **0,18**
+  - las medias apenas se mueven: $-0{,}2$ con una estrella y $0{,}5$ con cinco
+  - el signo acierta en el **55 %** de las 249 opiniones puntuadas y sin 3 estrellas; decir siempre «positiva» acertaría el 62 %
+
+- Por categoría, la cafetera sale con el mejor tono ($+0{,}38$) y es el producto peor valorado (3,2 estrellas), porque `café` cuenta como palabra positiva
+
+- El diccionario estándar **no mide** la satisfacción en este corpus: otro idioma, otro dominio
+
+:::
+::::
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: correlación 0,182 (323 opiniones); medias por estrellas -0,23, 0,00, -0,06, -0,12, 0,50; signo acertado 136 de 249 (54,6 %). Por categoría: auriculares -0,11 (65), cafetera 0,38 (86), mochila 0,11 (85), zapatillas 0,06 (87); estrellas medias 3,36, 3,17, 3,47, 3,46.
+- Quitando `muy`, 0,34; quitando once errores obvios de traducción (muy, atención, cliente, tienda, portátil, pago, cremallera, café, dinero, diario, tarde), 0,48 (verificado el 7-nov-2026).
+- Es la transparencia de «lo que pasa en la vida real»: nadie tiene un diccionario a su medida, y el estándar hay que validarlo antes de creerlo.
+::::
+
+## El diccionario de dominio
+
+::: {style="font-size: 80%;"}
+
+```{r}
+#| eval: true
+lexico <- read_csv("data/lexico_opiniones.csv")
+sentimiento <- tokens |>
+  inner_join(lexico, by = "palabra") |>
+  group_by(id, categoria, estrellas) |>
+  summarise(puntuacion = sum(valor), n_pal = n(), .groups = "drop")
+cor(sentimiento$puntuacion, sentimiento$estrellas)   # 0,737
+```
+
+- Cuando el estándar falla, el analista **lee** las opiniones mal clasificadas y construye un diccionario **de dominio**, diciendo que lo ha hecho
+  - `lexico_opiniones.csv` tiene 73 palabras de reseñas de comercio, con valores de $-3$ a $3$
+  - la opinión 6 suma `despegó` ($-2$), `decepción` ($-3$) y `recomiendo` (2)
+
+- Reconoce el **17 %** de los tokens; 40 opiniones se quedan sin puntuación
+  - la puntuación media sube con las estrellas: $-2{,}7$ con una y $2{,}9$ con cinco
+
+- Correlación **0,74**: capta el tono **en promedio**
+  - de las 328 opiniones con puntuación distinta de cero y sin 3 estrellas, el signo coincide en el **90 %** (decir siempre «positiva», 61 %)
+  - **una de cada diez** sale al revés
+  - ahora la cafetera es la peor, como en las estrellas
+
+- El 0,74 es **optimista**: el diccionario está hecho leyendo estas opiniones (66 de sus 73 palabras aparecen en ellas)
+  - con otro producto o en otra tienda bajará, y habrá que validarlo otra vez
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: 360 opiniones con puntuación; cobertura 0,167 (694 de 4.157 tokens); 66 de las 73 palabras aparecen. Opinión 2: 1; opinión 6: -3. Correlación 0,737 (0,699 con las 40 sin puntuación a cero). Medias por estrellas -2,71, -1,96, -0,22, 2,67, 2,89. Signo acertado 296 de 328 (90,2 %). Por categoría: auriculares 1,00 (68), cafetera -0,08 (97), mochila 0,99 (99), zapatillas 1,02 (96).
+- `inner_join()` tira en silencio las 40 opiniones sin palabra del diccionario (15 de 5 estrellas, 6 de 4, 3 de 3, 9 de 2 y 7 de 1): «No volveré a comprar aquí», «Calienta el agua en segundos». Si se quieren las 400, `left_join()` desde `opiniones` y `replace_na(puntuacion, 0)`, y decir que «sin palabra» y «neutra» son cosas distintas.
+- El diccionario lo escribió el profesor mirando el corpus: se dice tal cual. Es lo que hace un analista con su dominio; la consecuencia honesta es que la correlación está inflada.
+- En adelante, `sentimiento` es esta puntuación, con 360 opiniones: `inner_join()` deja fuera a las 40 sin palabra. Con 400 opiniones el error aleatorio se promedia al agregar por producto o por mes; los errores sistemáticos (cobertura, dominio) no.
+::::
+
+## Dónde falla: la negación
+
+::: {style="font-size: 75%;"}
+
+```{r}
+#| eval: true
+negadores <- c("no", "ni", "nunca", "ningún", "sin")
+sentimiento_neg <- tokens |>
+  group_by(id) |> mutate(anterior = lag(palabra)) |> ungroup() |>
+  inner_join(lexico, by = "palabra") |>
+  mutate(valor = if_else(anterior %in% negadores, -valor, valor)) |>
+  group_by(id, estrellas) |>
+  summarise(puntuacion = sum(valor), .groups = "drop")
+```
+
+- Sumar palabras sueltas ignora que `no` **invierte** el signo
+  - «No lo recomiendo» (2 estrellas) puntúa $+2$ por `recomiendo`; «No tuve ningún problema» (5 estrellas) puntúa $-2$ por `problema`
+  - casi dos tercios de las 32 opiniones con el signo al revés llevan una negación
+
+- La corrección más simple es una **regla**: si la palabra **anterior** (`lag()`, Tema 04) es `no`, `ni`, `nunca`, `ningún` o `sin`, se cambia el signo
+  - «Ningún problema» pasa a $+2$, la correlación sube de 0,74 a **0,79** y los fallos de signo bajan de 32 a 20
+
+- La regla tiene sus propios fallos
+  - en «No **lo** recomiendo», `no` está dos palabras antes y la regla no lo ve
+  - mirar también dos palabras atrás (`lag(palabra, 2)`) lo arregla, y estropea «no resolvió **nada**», donde `nada` ya restaba
+
+- Los **bigramas** (`ningún problema`, `no rozan`) hacen lo mismo cambiando la unidad
+  - solo cubren la negación contigua: «No lo recomiendo» queda fuera
+  - ninguna regla sustituye a leer una muestra de las opiniones mal clasificadas
+
+:::
+
+::::{.notes}
+- Verificado el 24-nov-2026 con los cinco negadores (`notes/Tema11/cifras-2026-11-24/`). De los 32 fallos del diccionario solo, 20 son opiniones con algún negador. Una palabra atrás: correlación 0,785, 20 fallos de 334. Una o dos palabras atrás (`anterior %in% neg | anterior2 %in% neg`, con `anterior2 = lag(palabra, 2)`): 0,789, 24 fallos: arregla 3 opiniones (la 153, con «No lo recomiendo», y la 356 y la 381, por un «sin» que cae dos palabras antes) y estropea 7, todas con «no resolvió nada» o «no ... nada». Sin `ningún` entre los negadores: 0,750 y 28 fallos con una palabra atrás (las 10 opiniones con «no tuve ningún problema» y las 8 con «sin ningún problema» siguen mal).
+- Comprobado frase a frase: «No lo recomiendo» diccionario +2, regla de una palabra +2, de dos -2. «No tuve ningún problema» -2 con el diccionario, +2 con la regla (la anterior a `problema` es `ningún`). «El servicio de atención no resolvió nada» -1, -1 con una palabra, +1 con dos.
+- `lag()` dentro de `group_by(id)` para que la última palabra de una opinión no haga de «anterior» de la primera de la siguiente. La ironía («Genial, otra semana más esperando el pedido», 1 estrella, +1) no la arregla ninguna regla.
+::::
+
+## Dónde falla: dominio, ironía y cobertura
+
+::: {style="font-size: 82%;"}
+
+- **Dominio e idioma**: la polaridad depende de a qué se aplica
+  - `problema` resta en «resolvieron mi problema en un día» (5 estrellas); `ruido` resta en «la cancelación de ruido funciona muy bien»
+  - un diccionario traducido palabra a palabra da `muy` negativa
+  - en finanzas, Loughran y McDonald (2011) hicieron su propio diccionario porque los generales restaban por `tax`, `cost` o `liability`
+
+- **Ironía y expresiones hechas**: «Genial, otra semana más esperando el pedido» (1 estrella) puntúa $+1$, y «Nada que objetar» (4 estrellas), $-1$
+  - ninguna regla sobre palabras lo arregla
+
+- **Cobertura**: con el 17 % de los tokens reconocidos, una opinión corta depende de una o dos palabras
+  - `inner_join()` descarta sin avisar las 40 sin puntuación, y la media por categoría cambia si cuentan como cero
+
+- **Qué se puede concluir**
+  - la puntuación sirve para comparar **agregados** grandes (productos, meses) con el mismo diccionario, y como **una variable más** en un modelo evaluado
+  - no permite concluir sobre una opinión individual, leer el nivel como una magnitud («el tono es 2,4»), comparar entre diccionarios ni afirmar **causalidad**
+  - quien escribe una opinión **se autoselecciona**: el tono describe a quien opina (**sesgo de selección**)
+
+:::
+
+::::{.notes}
+- Verificado el 7-nov-2026: «Resolvieron mi problema en un día» -1 (resolvieron +1, problema -2); «Genial, otra semana más esperando el pedido» +1 (genial +3, esperando -2); «Nada que objetar» -1. Las cuatro opiniones que solo dicen «Nada que objetar» y las que solo dicen «Genial, otra semana...» están entre los 20 fallos que quedan tras la regla de negación; «Nada que objetar» aparece en 15 opiniones y «Genial, otra semana...» en 11.
+- Media por categoría con las 360 puntuadas frente a las 400 con cero: cafetera -0,08 frente a -0,07; auriculares 1,00 frente a 0,87 (10 de sus 78 opiniones sin puntuación). En el ejercicio de reserva (noticias), omitir las noticias sin cobertura duplica el sentimiento medio de distribución.
+- `caída` o `recorte` son malas noticias salvo que caigan los costes: ejemplo de dominio para prensa económica.
+- Loughran y McDonald (2011, *Journal of Finance* 66(1), 35-65), en el resumen: casi tres cuartos (73,8 %) de las palabras negativas de la lista de Harvard en los 10-K no son negativas en finanzas; citan `tax`, `cost`, `capital`, `board`, `liability`, `foreign` y `vice`. Comprobado el 24-nov-2026 en el resumen, sin el texto completo.
+- Los modelos de lenguaje actuales mitigan negación e ironía y pierden la transparencia del método: anexo, «El mapa».
+::::
+
+# El texto como vector
+
+## La matriz documento-término
+
+::: {style="font-size: 84%;"}
+
+```{r}
+#| eval: true
+matriz <- tokens_limpios |>
+  count(id, palabra) |>
+  pivot_wider(names_from = palabra, values_from = n, values_fill = 0)
+```
+
+- `pivot_wider()` (Tema 03) convierte la tabla ordenada en la **matriz documento-término**
+  - una fila por opinión, una columna por palabra, y en cada celda cuántas veces aparece
+  - cada opinión es ahora un **vector** de 201 coordenadas
+  - el orden de las palabras se pierde: es la **bolsa de palabras**
+
+- Es una matriz **dispersa**: el **97 %** de las celdas valen cero
+  - una opinión usa unas cinco palabras de las doscientas
+
+- Con vectores se miden **distancias** (Tema 09): dos opiniones se parecen si usan las mismas palabras
+  - las tres más cercanas a la opinión 6 repiten «La suela se despegó a las tres semanas»
+  - una de ellas acaba en «Nada que objetar» y tiene 3 estrellas: comparten palabras y opinan distinto
+
+- Con 201 variables casi todas cero, una opinión larga queda lejos de todas solo por ser larga
+  - en texto se usa la [similitud coseno](Tema11anexo.html#similitud-coseno), el ángulo entre vectores, que compara las proporciones de palabras y no la longitud
+
+:::
+
+::::{.notes}
+- Verificado el 20-nov-2026: `dim(matriz)` 400 × 202 (la columna `id` y 201 palabras); 97,3 % de ceros; una opinión usa de media 5,4 palabras distintas de `matriz` (mediana 5). Vecinas de la opinión 6 por distancia euclídea entre filas de `matriz` (conteos): 193 y 332 (distancia 1,41, 2 estrellas) y 115 (1,73, 3 estrellas). Con el tf-idf por opinión salen las mismas tres (1,02, 1,02 y 1,08; 7-nov-2026), y por similitud coseno también (0,83, 0,83, 0,75).
+- La matriz con conteos, rehecha con `tokens`, sirve para el LASSO de la transparencia siguiente; para distancias se usa tf-idf o se normaliza cada fila (coseno). 
+- `cast_sparse()` de `tidytext` hace lo mismo que `pivot_wider()` en formato disperso, para corpus grandes.
+::::
+
+## Aprender el diccionario de los datos
+
+::: {style="font-size: 82%;"}
+
+```{r}
+#| eval: true
+matriz_todas <- tokens |> count(id, palabra) |>
+  pivot_wider(names_from = palabra, values_from = n, values_fill = 0)
+datos_txt <- opiniones |> select(id, estrellas) |>
+  left_join(sentimiento |> select(id, puntuacion), by = "id") |>
+  replace_na(list(puntuacion = 0)) |>
+  left_join(matriz_todas, by = "id") |> select(-id)
+set.seed(12345678)
+part    <- initial_split(datos_txt, prop = 0.8)
+bloques <- vfold_cv(training(part), v = 10)
+```
+
+- La tercera pregunta de la tienda: predecir las estrellas de una opinión
+  - un **LASSO** (Tema 06) con las estrellas como $Y$ y las palabras como $X$ hace lo mismo que el diccionario: un valor por palabra y una suma
+  - los valores **se estiman** con las estrellas de estas opiniones, y $\lambda$ decide **qué palabras entran**
+  - las estrellas se tratan como un número: el error se lee en estrellas
+
+- La matriz se rehace con `tokens`, sin quitar las vacías, para que puedan entrar `no`, `ningún` y `muy`: 245 columnas, una por palabra
+
+- `datos_txt` lleva también `puntuacion`, la del diccionario, para comparar los dos con las **mismas** opiniones de prueba
+  - las 40 opiniones sin palabra del diccionario entran con puntuación 0 (`replace_na()` cambia los `NA` por 0)
+
+- Después, el proceso del Tema 07: partir (320 y 80), afinar $\lambda$ con bloques del entrenamiento y evaluar una vez en la prueba
+
+:::
+
+::::{.notes}
+- Verificado el 20-nov-2026 (semilla 12345678): `datos_txt` 400 × 247 (`estrellas`, `puntuacion` y 245 palabras); ninguna palabra se llama `estrellas` ni `puntuacion`. `initial_split(prop = 0.8)` deja 320 y 80.
+- Con `tokens` (sin quitar vacías) para que `no`, `ningún` y `muy` puedan entrar. Con `tokens_limpios` y el mismo proceso, el RMSE de prueba es 0,92 con la regla de un error estándar: entra `ningún`, pero no `no` ni `muy`. Con bigramas como columnas (668 más) el LASSO elige `problema_una`, `en_el`...
+- El nombre `matriz_todas` deja intacta la `matriz` de la transparencia anterior, que se hizo con `tokens_limpios`.
+::::
+
+## El LASSO frente al diccionario, en la misma prueba
+
+::: {style="font-size: 78%;"}
+
+```{r}
+#| eval: true
+receta <- recipe(estrellas ~ ., data = training(part)) |>
+  step_rm(puntuacion)                                   # el LASSO solo usa las palabras
+lasso   <- linear_reg(penalty = tune(), mixture = 1) |> set_engine("glmnet")
+rejilla <- grid_regular(penalty(range = c(-4, 3)), levels = 71)
+ajuste  <- tune_grid(workflow(receta, lasso), resamples = bloques, grid = rejilla,
+                     metrics = metric_set(rmse))
+simple  <- select_by_one_std_err(ajuste, desc(penalty), metric = "rmse")
+final   <- finalize_workflow(workflow(receta, lasso), simple) |> last_fit(part)
+dicc    <- workflow(estrellas ~ puntuacion, linear_reg()) |> last_fit(part)
+extract_workflow(final) |> tidy()                       # coeficientes
+collect_metrics(final); collect_metrics(dicc)           # error de prueba
+```
+
+- `step_rm()` quita una columna en la receta. El resto es el Tema 07 tal cual, con la misma rejilla
+
+- Con la regla de un error estándar quedan **81 palabras**
+  - arriba, `conectan` ($+1{,}38$), `tuve`, `excelente`, `muy` y `ningún` ($+0{,}60$); abajo, `flojo` ($-1{,}34$), `nadie`, `calentar`, `no` ($-1{,}11$) y `caja`
+  - da un peso a `no` ($-1{,}11$) y otro a `ningún` ($+0{,}60$): el modelo es aditivo, y `no` resta lo mismo niegue lo que niegue
+
+- Error de prueba: **0,95** estrellas con el LASSO, frente a **1,09** con la puntuación del diccionario como único regresor y 1,59 de desviación típica de las estrellas
+  - en validación cruzada daba 0,83: la diferencia mezcla el optimismo de elegir $\lambda$ con los bloques y la variabilidad de solo 80 opiniones de prueba (Tema 07)
+  - la comparación favorece al diccionario, que se escribió leyendo también las 80 de prueba: aun así pierde
+
+- Los coeficientes **predicen**: `caja` resta porque aparece en «la caja llegó dañada», y nada dice de cajas
+
+:::
+
+::::{.notes}
+- Verificado el 20-nov-2026 (semilla 12345678, `vfold_cv(v = 10)`, la rejilla del Tema 07): `select_best()` da $\lambda$ 0,040 (RMSE de validación cruzada 0,810; 91 palabras; prueba 0,903) y `select_by_one_std_err()` 0,063 (0,834; 81 palabras; prueba 0,954); constante 3,57. Coeficientes con 0,063: conectan 1,38, tuve 0,81, excelente 0,75, perfecto 0,74, crema 0,70, devolvieron 0,65, muy 0,60, ningún 0,60; flojo -1,34, nadie -1,25, calentar -1,15, incómodas -1,11, no -1,11, esperé -1,06, se -1,01, caja -0,98. De las 81 palabras, 29 están en el diccionario. `tune_grid()` tarda unos 11 s.
+- El diccionario: `linear_reg()` con `puntuacion` (las 40 opiniones sin palabra a cero), estimado en las 320 de entrenamiento y evaluado en las mismas 80 de prueba: RMSE 1,09; con la regla de negación, 1,07. Desviación típica de las estrellas en la prueba 1,59 (1,60 en las 400).
+- `metrics = metric_set(rmse)` porque con los $\lambda$ más grandes el LASSO predice una constante y `rsq`, que va por defecto, avisa de una correlación con desviación típica cero.
+- `step_rm()` es la forma de quitar columnas dentro de la receta (Tema 07, nota de «El preprocesado: fórmula o receta»). Con una tabla sin `puntuacion` y la misma semilla, `initial_split()` sortea las mismas filas, pero así se ve que la prueba es la misma.
+::::
+
+## Qué aporta cada método
+
+::: {style="font-size: 75%;"}
+
+| | tf-idf | Diccionario | LASSO sobre palabras |
+|-----|------|-------|-------|
+| Para qué | describir: qué distingue a cada grupo | medir el tono | predecir una valoración |
+| Qué necesita | solo los textos | textos, diccionario y una muestra valorada para validarlo | textos **ya valorados** (las estrellas) |
+| Qué decide el analista | tokens, vacías y qué es un documento | qué diccionario y qué regla de negación | tokens y $\lambda$, por validación cruzada |
+| Ventaja | rápido, sin modelo | transparente; puntúa sin estrellas | aprende el vocabulario del dominio; menor error |
+| Inconveniente | sin signo ni contraste | cobertura baja; falla fuera de su dominio | solo vale para el vocabulario que ha visto |
+
+- Lo que decide el analista funciona como **hiperparámetros**: cambia el resultado y se documenta
+  - en el LASSO, $\lambda$ grande deja pocas palabras (más sesgo, menos varianza); con la regla de un error estándar quedan 81
+
+- El diccionario fija los pesos con información previa y el LASSO los estima con los datos
+  - cuanto más fiable lo previo y menos opiniones valoradas, más conviene el diccionario
+  - con estrellas para muchas opiniones, el LASSO
+
+- Para agrupar opiniones sin estrellas, k-medias (Tema 10) sobre la matriz, con la similitud coseno en vez de la distancia
+
+:::
+
+::::{.notes}
+- Petición de Pedro (24-nov-2026): de cada método, qué da frente a los otros, qué hay que elegir y qué implica. Fuentes: Silge y Robinson, cap. 2 (diccionarios) y 3 (tf-idf); Gentzkow, Kelly y Taddy (2019, *JEL* 57(3), 535-574; contrastado con el PDF de la web de Gentzkow el 24-nov), §3: cuatro familias de métodos, diccionarios («do not involve statistical inference at all»), regresión de texto penalizada, modelos generativos y *embeddings*. §3.5.1: el diccionario conviene si la información previa es fuerte y hay pocos datos valorados o son ruidosos; la regresión, con muchos textos etiquetados. §3.5.2: los coeficientes penalizados solo se interpretan si el modelo es muy disperso, y la selección es inestable por la multicolinealidad. tf-idf aparece en §2.2 como filtro de vocabulario.
+- El diccionario no necesita estrellas para puntuar; para convertir la puntuación en estrellas (la regresión de la transparencia anterior) sí hacen falta algunas opiniones valoradas, y su error puede cambiar con la cobertura del producto nuevo.
+- Naive Bayes (Tema 09) es la alternativa clásica al LASSO para clasificar textos: estima cada palabra por separado y funciona con pocos documentos; no está en el renv.
+::::

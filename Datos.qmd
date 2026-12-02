@@ -40,6 +40,10 @@ cuando se desvele ese ejercicio, no antes.
 * Ejercicio largo, bloque II (los datos del bloque I se descargan del INE, ver el enunciado):
   + [GrowthData.csv](https://raw.githubusercontent.com/albarran/00datos/main/GrowthData.csv)
 
+* Tema 11 (análisis de texto):
+  + [opiniones.csv](https://raw.githubusercontent.com/albarran/00datos/main/opiniones.csv)
+  + [lexico_opiniones.csv](https://raw.githubusercontent.com/albarran/00datos/main/lexico_opiniones.csv)
+
 <!--
 CURSO 2026-27: los datos de cada tema se desvelan al llegar al tema (mueve la marca de CIERRE
 de comentario hacia abajo, por debajo del tema que quieras mostrar). VERIFICAR antes de desvelar
