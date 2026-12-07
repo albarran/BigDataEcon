@@ -771,12 +771,12 @@ graf_base + geom_smooth(method = lm, se = FALSE)
 * Podríamos agregar la línea de regresión "manualmente"
 
 ```{r}
-res <- lm(gasto ~ ingreso, data = clientes)
-clientes$ingreso_pred <- res[["fitted.values"]]
-# graf_base +  geom_line(aes(y = ingreso_pred))  # ERROR: pred.SC no estaba en graf_base
+res <- lm(gasto ~ ingresos, data = clientes)
+clientes$gasto_pred <- res[["fitted.values"]]
+# graf_base +  geom_line(aes(y = gasto_pred))  # ERROR: gasto_pred no estaba en graf_base
 
-graf_base <- ggplot(clientes, aes(y = gasto, x = ingreso)) + geom_point()
-graf_base + geom_line(aes(y = ingreso_pred))
+graf_base <- ggplot(clientes, aes(y = gasto, x = ingresos)) + geom_point()
+graf_base + geom_line(aes(y = gasto_pred))
 ```
 
 * NO necesitamos repetir la estetica de posición `x` para `geom_line()` porque ya está definida en `graf_base`
@@ -888,8 +888,10 @@ ggplot(clientes, aes(x = segmento, y = after_stat(prop), group = 1)) +
 **Esta práctica es el apartado d) de la entrega 1.**
 :::
 
-<!-- INTERNO (solución y guion del profesor): 25 min.
+<!-- INTERNO (solución y guion del profesor): 25 min. Las prácticas 2 y 3, con las cifras de
+codigo/Tema02_practicas_soluciones.R (comprobadas el 7-dic-2026).
 
+PRÁCTICA 2
 1) ggplot(clientes, aes(x = segmento)) + geom_bar()
    No hay tabla: la calcula stat_count(), la estadística por defecto de geom_bar().
    Conteos reales: Económico 84, Estándar 149, Premium 67 (n = 300).
@@ -899,29 +901,31 @@ ggplot(clientes, aes(x = segmento, y = after_stat(prop), group = 1)) +
    El `group = 1` se explica EN VOZ ALTA y NO se pregunta ni en la practica ni en el ejercicio
    (decision de Pedro, 23-sep): sin el, cada barra es su PROPIO grupo y la
    proporcion se calcula dentro de cada una, asi que las tres salen valiendo 1 (comprobado).
-   Con group = 1 se declara que las tres pertenecen al mismo total, que es lo que queremos.
    Alternativa equivalente, mas larga, por si alguien la propone:
      after_stat(count) / sum(after_stat(count)), que da exactamente lo mismo.
-   Si alguien trae los datos ya contados desde fuera, lo suyo es geom_col().
-3) gasto va de 500 a 9737 euros, media 3095. Con bins = 10 se ve una distribución unimodal
-   con cola a la derecha (conteos por tramo de 1000 euros: 12, 82, 76, 65, 21, 15, 12, 14, 2, 1).
-   Con bins = 40 y con binwidth = 250 aparece ruido: barras que suben y bajan sin patrón.
-   Para dirección, bins = 10.
-4) Aquí SÍ hay un grupo separado, y es un artefacto del generador: ingresos se truncó por
-   abajo en 15.000 euros (salario mínimo), así que hay 17 clientes con EXACTAMENTE 15.000
-   y 20 en el primer tramo de mil euros. Con bins = 10 ese pico queda diluido dentro de la
-   primera barra; con binwidth estrecho (o bins = 40) salta a la vista. Moraleja: la elección
-   de intervalos es una decisión del analista y puede esconder un grupo entero.
-5) Los cinco números son el mínimo (sin contar atípicos), el primer cuartil, la mediana, el
-   tercer cuartil y el máximo (sin atípicos); los bigotes llegan como mucho a 1,5 veces el
-   rango intercuartílico. Cifras reales de `fivenum()` por segmento, en euros:
+3) El geom transforma los datos antes de dibujar; si ya traemos el dato calculado hay que
+   decírselo (stat = "identity" o geom_col()).
+
+PRÁCTICA 3
+1) ggplot(clientes, aes(x = ingresos / 1000)) + geom_histogram(bins = 10), bins = 40 y
+   binwidth = 3 (en miles de euros, como en la transparencia de intervalos). Unimodal,
+   centrada en 35 (media 35,2) y con cola a la derecha hasta 81. Para dirección, bins = 10 o
+   binwidth = 3: se ve la forma sin ruido. Con 40 intervalos hay barras sin patrón.
+   Trampa de unidades: con aes(x = ingresos) en euros, binwidth = 3 son intervalos de 3 euros
+   (22.075 barras, casi todas vacías); quien lo haga así tiene que notarlo.
+2) Con bins = 40. La primera barra (14,2 a 15,8 mil) tiene 19 clientes frente a 6 o 7 en las
+   siguientes: 17 clientes con EXACTAMENTE 15.000 euros, un artefacto del generador (truncó los
+   ingresos por abajo, el «salario mínimo»). Con bins = 10 el pico queda diluido en una barra
+   de 29; con binwidth = 3 la primera barra (13,5 a 16,5) tiene 25, junto a 9 y 10, y se
+   intuye menos. Moraleja: la elección de intervalos es una decisión del analista y puede
+   esconder un grupo entero.
+3) ggplot(clientes, aes(x = segmento, y = gasto)) + geom_boxplot(). Cifras de `fivenum()`:
      Económico: 502 / 1395 / 1784 / 2218 / 3420
      Estándar:  500 / 2009 / 2769 / 3390 / 7008
      Premium:  1246 / 4429 / 5462 / 6934 / 9737
-   Ojo: Económico y Premium se solapan (máx. Económico 3420, mín. Premium 1246); el segmento
-   no separa limpiamente el gasto.
-Respuesta esperada al cierre: que el geom transforma los datos antes de dibujar, y que si ya
-traemos el dato calculado hay que decírselo (stat = "identity" o geom_col()).
+   El gasto sube con el segmento, pero Económico y Premium se solapan (máx. Económico 3420,
+   mín. Premium 1246): el segmento no separa limpiamente el gasto. Estándar tiene atípicos
+   por arriba.
 -->
 
 
@@ -979,10 +983,9 @@ ggplot(macro, aes(y = desempleo, x = pib/1000)) +
 ```{r escalas-ejemplos2}
 #| echo: false
 #| eval: false
-# OJO: `g2` no está definido en ningún sitio del tema. Este bloque nunca se ha ejecutado
-# (el tema va con eval: false global) y fallaría si se activase. Se deja desactivado
-# explícitamente hasta decidir si se rehace sobre el gráfico anterior.
-g2 + scale_color_gradient2(breaks = c(5, 10, 15),
+ggplot(macro, aes(y = pais, x = pib)) + 
+  geom_point(aes(color = desempleo)) +
+  scale_color_gradient2(breaks = c(5, 10, 15),
                            labels = c("Bajo", "Medio", "Alto"), 
                            low = "blue", high = "red", mid = "gray60", 
                             midpoint = 10)
@@ -1087,10 +1090,8 @@ empresas_info      # qué es cada variable
 4) Más volátil invertir en startups: lo que importa para una inversión es la variación
    PORCENTUAL, no la diferencia en millones. El gráfico en escala normal daría la respuesta
    contraria. Esta es la pregunta que quiero que se lleven.
-5) NO está bien dicho. La escala logarítmica no quita ningún dato: los deja todos y cambia la
-   MÉTRICA del eje, de diferencias absolutas a diferencias relativas. Los valores extremos
-   siguen ahí, lo que pasa es que dejan de dominar el espacio del gráfico. Quitar extremos
-   sería filtrar filas, que es otra cosa y hay que justificarla.
+   Si alguien dice que la escala logarítmica «quita los extremos»: los deja todos y cambia la
+   MÉTRICA del eje, de diferencias absolutas a relativas.
 Cierre: pedir labs(title=, y="Ingresos (millones de euros, escala logarítmica)", x=) y
 señalar que este mismo par de gráficos es el apartado 2 del ejercicio del tema en años
 anteriores: ya está hecho en clase, así que en el ejercicio va el caso de The Economist.
@@ -1278,7 +1279,7 @@ graf + theme_economist() + scale_fill_economist()
 
 ```{r personalizacion}
 tema_empresa <- theme_minimal() + 
-  theme(text = element_text(color = "darkblue", family = "Arial"))
+  theme(text = element_text(color = "darkblue", family = "sans"))
 graf + tema_empresa
 ```
 ::::

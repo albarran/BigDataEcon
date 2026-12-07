@@ -1107,6 +1107,7 @@ y que vean cómo cambia el KPI sin que cambie el negocio.
 
 ```{r}
 ipc <- read_csv2("https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/50902.csv")
+# error de certificado en Mac o Colab: bajad el CSV con el navegador
 
 ipc |> count(`Tipo de dato`)
 ipc |> distinct(Periodo) |> head(3)    # "2025M12": año, M y mes
@@ -1207,6 +1208,7 @@ epa/
 #| eval: false
 url <- "https://www.ine.es/ftp/microdatos/epa/datos_2t26.zip"
 download.file(url, "datos/datos_2t26.zip")   # basta una vez
+# error de certificado en Mac o Colab: bajad el zip con el navegador
 unzip("datos/datos_2t26.zip", files = "CSV/EPA_2026T2.tab", exdir = "datos")
 
 epa <- read_delim("datos/CSV/EPA_2026T2.tab", delim = "\t",
@@ -1222,6 +1224,7 @@ epa <- read_delim("datos/CSV/EPA_2026T2.tab", delim = "\t",
 ::::{.notes}
 - El patrón del nombre es `datos_<trimestre>t<año con dos dígitos>.zip`; el diseño de registro está en `https://www.ine.es/ftp/microdatos/epa/dr_EPA_2026.xlsx`.
 - El zip descomprimido entero ocupa 182 MB (comprobado el 19-oct-2026); por eso se extrae solo el `.tab`.
+- El servidor del INE no envía el certificado intermedio de la FNMT: el navegador y R en Windows lo completan, pero `curl` en Mac, Linux y Colab da error de certificado (comprobado el 7-dic-2026). La salida es descargar con el navegador.
 - La carpeta `datos` hay que crearla antes de descargar (en el explorador de ficheros o con `dir.create("datos")`).
 - Con git, la carpeta `datos` va en `.gitignore`: en el repositorio va el código que la rellena.
 ::::

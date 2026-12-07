@@ -1628,7 +1628,7 @@ Con los vectores `cliente`, `altura`, `peso` y `socio` de nuestras fichas:
 
 4. ¿QUÉ clientes (sus nombres) gastan más de 40 al mes?
 
-5. Elena se hace socia: corregid el dato
+5. Rosa se hace socia: corregid el dato
 
 6. Llega un cliente nuevo (Luis, 172 cm, 68 kg, no socio, gasto 55): actualizad los vectores. ¿Qué puede salir mal si olvidáis uno?
 
@@ -1638,7 +1638,7 @@ Con los vectores `cliente`, `altura`, `peso` y `socio` de nuestras fichas:
 gasto <- c(45, 60, 30, 75, 50); mean(gasto); sum(gasto)*12
 gasto[!socio]; mean(gasto[!socio]) vs mean(gasto[socio])
 cliente[gasto > 40]
-socio[cliente == "Elena"] <- TRUE  (o socio[4] <- TRUE)
+socio[cliente == "Rosa"] <- TRUE  (o socio[5] <- TRUE)
 cliente <- c(cliente,"Luis"); altura <- c(altura,172); peso <- c(peso,68);
 socio <- c(socio,FALSE); gasto <- c(gasto,55)  # riesgo: vectores de distinta longitud
 -->
@@ -1659,7 +1659,7 @@ socio <- c(socio,FALSE); gasto <- c(gasto,55)  # riesgo: vectores de distinta lo
 <!-- -   Se usa `factor()` para crear un vector de tipo factor,  con argumentos para los niveles y sus etiquetas -->
 
 ```{r}
-genero <- c(2, 1, 2, 2, 2)
+genero <- c(2, 1, 2, 1, 1)
 genero_f <- factor(genero,
   levels = c(1, 2),
   labels = c("Mujer", "Hombre")
@@ -1901,7 +1901,7 @@ M2 <- cbind(c1, c2, c3)
 #| echo: false
 
 M1 <- cbind(matrx, c(90, 95))
-M2 <- rbind(matrx, c(40, -20, 25))
+M3 <- rbind(matrx, c(40, -20, 25))
 
 A <- cbind(c(40, 30), c(70, 75))
 cbind(M1, A)
@@ -1914,7 +1914,7 @@ rbind(matrx, B)
  
  `M1 <- cbind(matrx, c(90,95))`
  
- `M2 <- rbind(matrx, c(40, -20, 25))`
+ `M3 <- rbind(matrx, c(40, -20, 25))`
  
  
  `A <- cbind(c(40,30), c(70, 75))`
@@ -2067,12 +2067,14 @@ matrx * 10
 * Para crear la matriz identidad de dimensiones $n\times n$
 ```{r}
 #| echo: false
+n <- 3
 diag(n)
 ```
  
 * Para crear un matriz con los elementos del vector `vec` en la diagonal
 ```{r}
 #| echo: false
+vec <- c(1, 2, 3)
 diag(vec)
 ```
  
@@ -2094,7 +2096,7 @@ colMeans(M2)
 #| echo: false
 
 colSums(M2[1:2, 2:3])
-mean(M2[3, 2:3])
+mean(M3[3, 2:3])
 ```
  
 
@@ -2150,9 +2152,11 @@ satisf_f >= "Media"  # TRUE FALSE...; con genero_f (sin orden) da NA + warning
 
 - Cada columna es un vector con un **nombre** y tipos de datos (quizás) diferentes
 
-- Nuestras fichas de clientes son EXACTAMENTE eso: las juntamos en una tabla
+- Nuestras fichas de clientes son EXACTAMENTE eso: las juntamos en una tabla (con Luis, que llegó en la práctica 1)
 
 ```{r}
+genero_f <- factor(c(2, 1, 2, 1, 1, 2), levels = c(1, 2),
+                   labels = c("Mujer", "Hombre"))
 datos <- data.frame(cliente, altura, peso, genero_f, gasto)
 ```
 
@@ -2404,6 +2408,7 @@ datos <- within(datos, {
 ```{r}
 #| echo: false
 
+data("Affairs", package = "AER")
 search() # (ver también en Positron)
 head(age) # no se encuentra
 head(Affairs$age)
@@ -2452,7 +2457,6 @@ datos[pos, ]
 ## PRÁCTICA en clase: las fichas (y 3)
 
 1. Reconstruid el *data frame* `datos` con `cliente`, `altura`, `peso`, `genero_f` y `gasto`, y añadid la columna `imc`
-    + Si añadisteis a Luis en la práctica (1), añadid también su género (hombre) a `genero` y volved a crear `genero_f`
 
 2. Extraed las fichas de los clientes con `imc > 25`: ¿data frame o vector?
 
@@ -2765,7 +2769,7 @@ save(x, y, file = "data/xy.RData") #   separados por comas
 
 ```{r}
 #| echo: false
-rm(list = ls())
+rm(x, y)
 ```
 
 ```{r}
@@ -2784,7 +2788,7 @@ load("data/xy.RData")
 
 ```{r}
 #| echo: false
-unlink("xy.RData")
+unlink(c("x.RData", "data/xy.RData"))
 ```
 :::
 
@@ -3216,6 +3220,7 @@ Affairs$univers <- ifelse(Affairs$education > 15, 1, 0)
 :::{.notes}
 ```{r}
 #| echo: false
+p <- 0.03   # un p-valor
 if (p <= 0.05) {
   decision <- "Rechazar H0"
 } else {
