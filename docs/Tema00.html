@@ -2219,7 +2219,7 @@ display:block!important;
 <li><p>Calculad el gasto medio mensual y el gasto TOTAL anual del negocio</p></li>
 <li><p>Obtened el gasto de los clientes que NO son socios; ¿su media es mayor o menor que la de los socios?</p></li>
 <li><p>¿QUÉ clientes (sus nombres) gastan más de 40 al mes?</p></li>
-<li><p>Elena se hace socia: corregid el dato</p></li>
+<li><p>Rosa se hace socia: corregid el dato</p></li>
 <li><p>Llega un cliente nuevo (Luis, 172 cm, 68 kg, no socio, gasto 55): actualizad los vectores. ¿Qué puede salir mal si olvidáis uno?</p></li>
 </ol>
 <ul>
@@ -2236,7 +2236,7 @@ display:block!important;
 <li><p>Además de otras ventajas que veremos, permiten separar la representación original de las categorías (niveles) de cómo queremos mostrarlas (etiquetas)</p></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a aria-label="1"></a>genero <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a aria-label="1"></a>genero <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
 <span id="cb29-2"><a aria-label="2"></a>genero_f <span class="ot">&lt;-</span> <span class="fu">factor</span>(genero,</span>
 <span id="cb29-3"><a aria-label="3"></a>  <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>),</span>
 <span id="cb29-4"><a aria-label="4"></a>  <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;Mujer&quot;</span>, <span class="st">&quot;Hombre&quot;</span>)</span>
@@ -2385,7 +2385,7 @@ display:block!important;
 <li>Si no tienen dimensiones compatibles, R repetirá (como ya vimos en aritmética de vectores)</li>
 </ul>
 <p><code>M1 &lt;- cbind(matrx, c(90,95))</code></p>
-<p><code>M2 &lt;- rbind(matrx, c(40, -20, 25))</code></p>
+<p><code>M3 &lt;- rbind(matrx, c(40, -20, 25))</code></p>
 <p><code>A &lt;- cbind(c(40,30), c(70, 75))</code></p>
 <p><code>cbind(M1, A)</code></p>
 <p><code>B &lt;- cbind(c(40, 2), c(-20, 1), c(25, 1))</code></p>
@@ -2514,10 +2514,12 @@ display:block!important;
 <ul>
 <li><p>Es un tipo de objetos específico para facilitar el análisis de datos: una colección de variables por columnas y observaciones por filas.</p></li>
 <li><p>Cada columna es un vector con un <strong>nombre</strong> y tipos de datos (quizás) diferentes</p></li>
-<li><p>Nuestras fichas de clientes son EXACTAMENTE eso: las juntamos en una tabla</p></li>
+<li><p>Nuestras fichas de clientes son EXACTAMENTE eso: las juntamos en una tabla (con Luis, que llegó en la práctica 1)</p></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a aria-label="1"></a>datos <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(cliente, altura, peso, genero_f, gasto)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a aria-label="1"></a>genero_f <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb46-2"><a aria-label="2"></a>                   <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;Mujer&quot;</span>, <span class="st">&quot;Hombre&quot;</span>))</span>
+<span id="cb46-3"><a aria-label="3"></a>datos <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(cliente, altura, peso, genero_f, gasto)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <aside class="notes">
 <ul>
@@ -2641,10 +2643,7 @@ display:block!important;
 <section id="práctica-en-clase-las-fichas-y-3" class="slide level2 scrollable">
 <h2>PRÁCTICA en clase: las fichas (y 3)</h2>
 <ol type="1">
-<li><p>Reconstruid el <em>data frame</em> <code>datos</code> con <code>cliente</code>, <code>altura</code>, <code>peso</code>, <code>genero_f</code> y <code>gasto</code>, y añadid la columna <code>imc</code></p>
-<ul>
-<li>Si añadisteis a Luis en la práctica (1), añadid también su género (hombre) a <code>genero</code> y volved a crear <code>genero_f</code></li>
-</ul></li>
+<li><p>Reconstruid el <em>data frame</em> <code>datos</code> con <code>cliente</code>, <code>altura</code>, <code>peso</code>, <code>genero_f</code> y <code>gasto</code>, y añadid la columna <code>imc</code></p></li>
 <li><p>Extraed las fichas de los clientes con <code>imc &gt; 25</code>: ¿data frame o vector?</p></li>
 <li><p>¿Gastan más los hombres o las mujeres? (media de <code>gasto</code> por grupo)</p></li>
 <li><p>Abrid la tabla con <code>View(datos)</code> (Data Explorer) y comprobad los tipos con <code>str()</code>: ¿coincide cada columna con lo que esperabais?</p></li>

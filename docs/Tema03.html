@@ -1758,7 +1758,7 @@ display:block!important;
 <span id="cb18-8"><a aria-label="8"></a>ventas <span class="sc">|&gt;</span></span>
 <span id="cb18-9"><a aria-label="9"></a>  <span class="fu">group_by</span>(id_tienda) <span class="sc">|&gt;</span></span>
 <span id="cb18-10"><a aria-label="10"></a>  <span class="fu">summarize</span>(<span class="at">ventas_tienda =</span> <span class="fu">sum</span>(total), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb18-11"><a aria-label="11"></a>  <span class="fu">mutate</span>(<span class="at">porcentaje =</span> ventas_tienda <span class="sc">/</span> <span class="fu">sum</span>(total) <span class="sc">*</span> <span class="dv">100</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb18-11"><a aria-label="11"></a>  <span class="fu">mutate</span>(<span class="at">porcentaje =</span> ventas_tienda <span class="sc">/</span> <span class="fu">sum</span>(ventas_tienda) <span class="sc">*</span> <span class="dv">100</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <aside class="notes">
@@ -2352,8 +2352,9 @@ display:block!important;
 <li>Es conveniente verificar que las claves primarias realmente identifican de manera única cada observación.</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a aria-label="1"></a>planes <span class="sc">|&gt;</span> <span class="fu">count</span>(tailnum) <span class="sc">|&gt;</span> <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
-<span id="cb37-2"><a aria-label="2"></a><span class="co">#table(planes$tailnum)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a aria-label="1"></a><span class="fu">library</span>(nycflights13)   <span class="co"># datos flights, planes...</span></span>
+<span id="cb37-2"><a aria-label="2"></a>planes <span class="sc">|&gt;</span> <span class="fu">count</span>(tailnum) <span class="sc">|&gt;</span> <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
+<span id="cb37-3"><a aria-label="3"></a><span class="co">#table(planes$tailnum)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
 <li><p>La clave externa asegura la integridad referencial.</p></li>
