@@ -130,10 +130,14 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">En esta página</h2>
    
   <ul>
-  <li><a href="#objetivos" id="toc-objetivos" class="nav-link active" data-scroll-target="#objetivos">Objetivos</a></li>
-  <li><a href="#la-propuesta-qué-tiene-que-tener-sí-o-sí" id="toc-la-propuesta-qué-tiene-que-tener-sí-o-sí" class="nav-link" data-scroll-target="#la-propuesta-qué-tiene-que-tener-sí-o-sí">La propuesta: qué tiene que tener SÍ o SÍ</a></li>
-  <li><a href="#algunas-sugerencias-sobre-temas-y-fuentes-de-datos" id="toc-algunas-sugerencias-sobre-temas-y-fuentes-de-datos" class="nav-link" data-scroll-target="#algunas-sugerencias-sobre-temas-y-fuentes-de-datos">Algunas sugerencias sobre temas y fuentes de datos</a></li>
-  <li><a href="#resultado-final" id="toc-resultado-final" class="nav-link" data-scroll-target="#resultado-final">Resultado final</a></li>
+  <li><a href="#qué-se-pide" id="toc-qué-se-pide" class="nav-link active" data-scroll-target="#qué-se-pide">Qué se pide</a></li>
+  <li><a href="#qué-se-entrega-al-final-el-informe" id="toc-qué-se-entrega-al-final-el-informe" class="nav-link" data-scroll-target="#qué-se-entrega-al-final-el-informe">Qué se entrega al final: el informe</a></li>
+  <li><a href="#la-propuesta" id="toc-la-propuesta" class="nav-link" data-scroll-target="#la-propuesta">La propuesta</a>
+  <ul class="collapse">
+  <li><a href="#cómo-y-cuándo-se-envía" id="toc-cómo-y-cuándo-se-envía" class="nav-link" data-scroll-target="#cómo-y-cuándo-se-envía">Cómo y cuándo se envía</a></li>
+  <li><a href="#qué-respuesta-recibís" id="toc-qué-respuesta-recibís" class="nav-link" data-scroll-target="#qué-respuesta-recibís">Qué respuesta recibís</a></li>
+  </ul></li>
+  <li><a href="#la-entrega-final" id="toc-la-entrega-final" class="nav-link" data-scroll-target="#la-entrega-final">La entrega final</a></li>
   <li><a href="#evaluación" id="toc-evaluación" class="nav-link" data-scroll-target="#evaluación">Evaluación</a>
   <ul class="collapse">
   <li><a href="#importante-plagio" id="toc-importante-plagio" class="nav-link" data-scroll-target="#importante-plagio">IMPORTANTE: PLAGIO</a></li>
@@ -164,64 +168,138 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="objetivos" class="level1">
-<h1>Objetivos</h1>
-<p>Para el proyecto final debéis <strong>proponer un tema</strong> de estudio usando datos y las técnicas vistas en el curso. Podéis plantear un tema propio con datos disponibles por vuestro trabajo, contactos o búsqueda propia; durante el curso se darán también sugerencias de temas y fuentes de datos.</p>
-<p>El resultado debe ser un proyecto de análisis de datos en el ámbito de economía, empresa, negocios o finanzas (<strong>“business analytics”</strong>):</p>
+<section id="qué-se-pide" class="level1">
+<h1>Qué se pide</h1>
+<p>El proyecto final es un análisis de datos <strong>individual</strong>, hecho con las técnicas del curso, sobre una pregunta de economía, de empresa o de finanzas (<strong>“business analytics”</strong>).</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="docs/figure/data-science-model.png" class="img-fluid quarto-figure quarto-figure-center figure-img"></p>
 </figure>
 </div>
-<p>Por tanto, debe explicarse claramente:</p>
+<p>Tiene dos partes.</p>
 <ol type="1">
-<li><strong>Objetivo</strong> del análisis: qué cuestión se estudia y por qué es importante.</li>
-<li>Datos: qué datos se utilizan, de dónde proceden y por qué son adecuados para el objetivo.</li>
-<li>Procesamiento de los datos (importación, limpieza y transformación), discutiendo por qué es necesario para el análisis.</li>
-<li>Análisis exploratorio: qué información aprendemos de los datos y cómo ayuda a especificar los modelos.</li>
-<li>Modelización: cómo se especifican los modelos para alcanzar el objetivo, cómo se elige el modelo final.</li>
-<li>Comunicación efectiva de los resultados, discutiendo qué implican respecto al <strong>objetivo</strong> planteado.</li>
+<li>Una <strong>propuesta</strong> breve, que necesita mi respuesta antes de empezar.</li>
+<li>Un <strong>informe</strong> con el análisis completo, que es lo que se evalúa.</li>
 </ol>
 </section>
-<section id="la-propuesta-qué-tiene-que-tener-sí-o-sí" class="level1">
-<h1>La propuesta: qué tiene que tener SÍ o SÍ</h1>
-<p>Uno de los objetivos de pediros una propuesta es que PENSÉIS CUIDADOSAMENTE lo que vais a hacer y lo plasméis en un texto breve pero claro y concreto. Así evitamos que, cuando esté a punto de acabar el plazo, las cosas no cuadren (porque no están pensadas) y surjan el agobio o la imposibilidad de entregar.</p>
-<p>Una propuesta aceptable responde con CONCRECIÓN a estas cuatro cosas:</p>
+<section id="qué-se-entrega-al-final-el-informe" class="level1">
+<h1>Qué se entrega al final: el informe</h1>
+<p>El resultado es un <strong>informe reproducible</strong> elaborado con las herramientas del curso. Explica con claridad:</p>
 <ol type="1">
-<li><p><strong>OBJETIVO claro y para qué.</strong> El objetivo NO es “predecir” o “identificar factores” a secas: es para qué quieres predecir o identificar, a quién le sirve (empresa, inversor, política) y cómo se usará el resultado. Si no sabes el objetivo, no sabes qué datos necesitas, cómo limpiarlos ni qué modelos utilizar.</p></li>
-<li><p><strong>Nada de trivialidades.</strong> Es obvio que hay que limpiar, explorar, visualizar y concluir; eso ya se sabe. Lo importante es CÓMO en concreto, y eso depende de tu objetivo.</p></li>
-<li><p><strong>DATOS concretos.</strong> Qué variables exactamente, cuántas observaciones, con qué frecuencia, y si ya has comprobado que están disponibles. “Buscaré datos de X” no es un plan de datos. Piensa si el tamaño muestral es suficiente para lo que quieres hacer.</p></li>
-<li><p><strong>MODELADO concreto.</strong> ¿Tu problema es de REGRESIÓN o de CLASIFICACIÓN? ¿Quieres PREDECIR o IDENTIFICAR FACTORES? Son objetivos distintos que usan los modelos de forma distinta (y si quieres ambos, explica cómo se integran). ¿Qué modelos piensas usar y por qué encajan con tu objetivo? “Y si es necesario, otras técnicas” no es concreto.</p></li>
-<li><p><strong>APLICACIÓN.</strong> El trabajo NO termina obteniendo una predicción o unos coeficientes: debe incluir una breve aplicación de cómo tus resultados determinan una decisión concreta (aprobar o denegar, a quién dirigir la campaña, qué umbral usar según los costes de cada error…). Piensa quién usaría tu modelo y para decidir qué.</p></li>
+<li>La <strong>pregunta</strong> y quién usa la respuesta.</li>
+<li>Los <strong>datos</strong>, de dónde proceden y por qué sirven para esa pregunta.</li>
+<li>El <strong>procesamiento</strong> de los datos y por qué hace falta.</li>
+<li>El <strong>análisis exploratorio</strong>, con lo que se aprende de los datos y cómo ayuda a plantear los modelos.</li>
+<li>La <strong>modelización</strong>, con lo que se esperaba de cada modelo, lo que resultó y cómo se elige el modelo final.</li>
+<li>La <strong>aplicación</strong> de los resultados a la decisión planteada.</li>
 </ol>
+<p>El trabajo tiene que ser <strong>mínimamente presentable</strong>, una historia que los datos cuentan y que escribís con vuestros conocimientos de <em>universitarios</em>.</p>
 <ul>
-<li>Enviad la propuesta cuanto antes (el canal para enviarla se anunciará durante el curso), PERO debéis esperar a mi visto bueno para asegurar que tiene sentido y que los trabajos son diferentes (los datos pueden ser los mismos, pero NO con el mismo objetivo).</li>
+<li>El informe es para un jefe o un cliente, así que las salidas en bruto de R se quedan fuera.</li>
+<li>Las tablas caben en los márgenes y los gráficos se leen.</li>
+<li>Cada tabla y cada gráfico lleva un comentario de lo que aporta a la pregunta.</li>
+</ul>
+<p>El informe se entrega hasta el <strong>miércoles 27 de enero de 2027 a las 23:59</strong>, como se explica en <a href="#la-entrega-final">la entrega final</a>.</p>
+</section>
+<section id="la-propuesta" class="level1">
+<h1>La propuesta</h1>
+<p>La propuesta sirve para que PENSÉIS CUIDADOSAMENTE lo que vais a hacer y lo dejéis escrito de forma breve, clara y concreta. Así se evita que, cuando el plazo de entrega esté a punto de acabar, las cosas no cuadren (porque no estaban pensadas) y lleguen el agobio o la imposibilidad de entregar.</p>
+<p>Una propuesta no consiste en elegir unos datos o un tema, sino en plantear <strong>una pregunta que esos datos permiten contestar</strong>. Son cuatro respuestas cortas:</p>
+<ol type="1">
+<li><strong>La pregunta</strong>, y si queréis predecir o medir un efecto.</li>
+<li><strong>Quién decide con la respuesta</strong> y qué hace distinto según lo que salga.</li>
+<li><strong>Los datos</strong>: qué información tienen, cómo la convertís en la que necesita vuestra pregunta y qué no podréis contestar.</li>
+<li><strong>Los modelos</strong>: qué esperáis de cada uno con esa pregunta y esos datos.</li>
+</ol>
+<p>Antes de escribirla, leed <a href="ProyectoPropuesta.html">cómo contestar cada pregunta</a>. Ayudan también:</p>
+<ul>
+<li><a href="ProyectoEjemplos.html">Dos ejemplos</a>, uno aceptable y otro que no lo es.</li>
+<li>Un <a href="ProyectoAsistente.html">asistente</a> para preparar la propuesta con una IA.</li>
+<li><a href="ProyectoDatos.html">Temas y fuentes de datos</a>.</li>
+</ul>
+<section id="cómo-y-cuándo-se-envía" class="level2">
+<h2 class="anchored" data-anchor-id="cómo-y-cuándo-se-envía">Cómo y cuándo se envía</h2>
+<ul>
+<li>La propuesta se envía por el <a href="https://docs.google.com/forms/d/e/1FAIpQLSdaSejrGs7WjcdfURI-DOBBuIUTxYSe1fn99hbO9WS-9pnvFQ/viewform">formulario de propuesta</a>, con la cuenta de la universidad.</li>
+<li>El identificador es el mismo de las entregas del curso (ver <a href="ComoTrabajar.html">Cómo trabajar</a>).</li>
+<li>El formulario ya está abierto, y las propuestas se comentan según llegan.</li>
+<li>Empiezo a comentarlas con las enviadas hasta el <strong>domingo 13 de diciembre de 2026 a las 23:59</strong>.</li>
+<li>Conviene enviarla cuanto antes, porque el trabajo empieza cuando tenéis mi respuesta.</li>
 </ul>
 </section>
-<section id="algunas-sugerencias-sobre-temas-y-fuentes-de-datos" class="level1">
-<h1>Algunas sugerencias sobre temas y fuentes de datos</h1>
-<p><strong>OJO</strong>: estas sugerencias NO son “opciones” que se eligen tal cual. Sugieren ideas: con los mismos datos y en el mismo contexto se pueden plantear objetivos muy distintos. Tendréis que concretar y desarrollar la vuestra (ver los cuatro puntos de la propuesta).</p>
-<ol type="1">
-<li><p><strong>Ventas de “Big Mart”</strong>. Datos de ventas de 1.559 productos durante 2013 en 10 tiendas de la cadena americana “Big Mart”, con atributos de cada producto y tienda. Se puede construir un modelo predictivo o de clasificación de las ventas de cada producto en una tienda, y entender qué propiedades de productos y tiendas juegan un papel clave. Los datos están <a href="https://drive.google.com/file/d/1Tcr85g-zl_i1XdgAmljcvrB3Dq3_L9d4/view?usp=sharing">aquí</a>.</p></li>
-<li><p><strong>Black Friday</strong>. “ABC Private Limited” quiere comprender el comportamiento de compra de varios productos y categorías. Hay un resumen de compras de clientes con sus datos demográficos. Un modelo para predecir compras (o clasificar compras de gran volumen) ayuda a crear ofertas personalizadas. Los datos <a href="https://www.dropbox.com/scl/fi/7097vyravm1nmgtq3hu8d/02black.zip?rlkey=qy9jqypyhzcpiav01i9b4jg9k&amp;dl=0">aquí</a>.</p></li>
-<li><p><strong>Concesión de préstamos</strong>. “Dream Housing Finance” quiere automatizar la decisión de elegibilidad de préstamos con los datos del formulario de solicitud, identificando los segmentos de clientes susceptibles de recibirlos. Datos y descripción <a href="https://www.dropbox.com/s/5h7g2vped3qpbkk/03loan.zip?dl=0">aquí</a>.</p></li>
-<li><p><strong>Clasificación de la calidad crediticia</strong>. Datos de una compañía de crédito alemana, <a href="https://archive.ics.uci.edu/ml/datasets/Statlog+%28German+Credit+Data%29">aquí</a>.</p></li>
-<li><p><strong>Servicio de bicicletas</strong>. “Capital BikeShare” ofrece bicicletas compartidas: a dónde van sus usuarios, cuándo viajan, qué paradas son más populares, qué días hay más viajes. Información <a href="https://www.capitalbikeshare.com/system-data">aquí</a>.</p></li>
-<li><p><strong>Renta de los individuos</strong>. Con características demográficas del Censo de EE.UU., construir un modelo predictivo del nivel de renta (mayor o menor de 50 mil dólares anuales), usable por ejemplo para detección de fraude. Datos <a href="https://www.dropbox.com/s/vho16xw59qczqpa/06census.zip?dl=0">aquí</a>.</p></li>
-<li><p><strong>Airbnb</strong>. En este <a href="https://insideairbnb.com/get-the-data/">enlace</a> hay datos de Airbnb para muchas ciudades; se pueden analizar, por ejemplo, los determinantes de la satisfacción de los usuarios. También hay datos de Airbnb en <a href="https://www.kaggle.com/datasets">Kaggle</a>.</p></li>
-<li><p><strong>Predicción de respuesta del cliente</strong>. Datos de una campaña de “mailing” directo con características demográficas e historial de los clientes: predecir su respuesta al contacto para maximizar el importe de una donación. Datos y descripción <a href="https://www.dropbox.com/s/9hfftmdbgrerv6h/13respuesta.zip?dl=0">aquí</a>.</p></li>
-</ol>
+<section id="qué-respuesta-recibís" class="level2">
+<h2 class="anchored" data-anchor-id="qué-respuesta-recibís">Qué respuesta recibís</h2>
+<p>Al enviar el formulario os llega por correo una copia de vuestra propuesta. Después recibís mi respuesta, que es una de estas cuatro:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 69%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Respuesta</th>
+<th>Qué significa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Visto bueno</td>
+<td>Podéis empezar el trabajo.</td>
+</tr>
+<tr class="even">
+<td>Visto bueno con condiciones</td>
+<td>Podéis empezar, y el trabajo tiene que resolver lo que os indico.</td>
+</tr>
+<tr class="odd">
+<td>Corregir</td>
+<td>Enviáis de nuevo el formulario con lo señalado ya corregido.</td>
+</tr>
+<tr class="even">
+<td>Hablar</td>
+<td>Lo vemos en clase o en tutoría, con vuestros datos delante.</td>
+</tr>
+</tbody>
+</table>
+<p>Si la propuesta corregida sigue sin valer, enviáis otra.</p>
 </section>
-<section id="resultado-final" class="level1">
-<h1>Resultado final</h1>
-<p>El resultado será un <strong>informe reproducible</strong> elaborado con las herramientas del curso (las veremos en clase). El trabajo debe ser <strong>mínimamente presentable</strong>: no se trata de “amontonar” resultados, sino de presentar una historia que los datos cuentan usando vuestros conocimientos como <em>universitarios</em>. En particular: NO mostréis salidas en bruto en un documento para un jefe o cliente, NO pongáis tablas que exceden los márgenes ni gráficos ilegibles, y COMENTAD lo que aporta cada resultado al objetivo (no lo obvio).</p>
-<p>Los detalles del formato de entrega y los <strong>plazos</strong> (de la propuesta y de la entrega final) se anunciarán durante el curso con suficiente antelación.</p>
+</section>
+<section id="la-entrega-final" class="level1">
+<h1>La entrega final</h1>
+<ul>
+<li>El trabajo se entrega por el <a href="https://docs.google.com/forms/d/e/1FAIpQLSf_gMHCL_R6qE7ZzWsk316Uk5IsWhltoThx2Xd9seqptvG76g/viewform">formulario de entrega final</a>, con la cuenta de la universidad.</li>
+<li>El plazo termina el <strong>miércoles 27 de enero de 2027 a las 23:59</strong>.</li>
+<li>Se entrega un solo fichero, <strong><code>Final_ID.zip</code></strong>, con todo lo necesario dentro:
+<ul>
+<li><code>Final_ID.qmd</code>, el documento con el código y los comentarios;</li>
+<li><code>Final_ID.html</code>, el resultado de renderizarlo, con <code>embed-resources: true</code>;</li>
+<li>los datos y cualquier otro fichero que el <code>.qmd</code> necesite para renderizar.</li>
+</ul></li>
+<li><code>ID</code> es el identificador que escribís en el formulario (ver <a href="ComoTrabajar.html#entregar">cómo se entrega</a>).
+<ul>
+<li>Por ejemplo, <code>Final_12345678.zip</code>, con <code>Final_12345678.qmd</code> y <code>Final_12345678.html</code> dentro.</li>
+</ul></li>
+<li>El informe tiene que ser <strong>reproducible</strong>.
+<ul>
+<li>Al descomprimir el zip, el <code>.qmd</code> renderiza en una sesión limpia de R, sin tocar nada.</li>
+<li>Las rutas a los datos son relativas a la carpeta del <code>.qmd</code>, como <code>data/misdatos.csv</code>.</li>
+<li>Si los datos pesan demasiado para el zip, el <code>.qmd</code> los descarga de su dirección o la escribís en el formulario.</li>
+</ul></li>
+<li>En el formulario declaráis el uso de la IA, como en el ejercicio largo.
+<ul>
+<li>Dos líneas sobre en qué la habéis usado y en qué no.</li>
+<li>Dos casillas que confirman que el trabajo es vuestro y que podéis explicar cada decisión.</li>
+</ul></li>
+<li>Al enviar os llega un correo de confirmación, o de rechazo si el nombre o el contenido del zip fallan.</li>
+<li>Podéis enviarlo más de una vez. Cuenta el último envío dentro de plazo.</li>
+<li>Un fichero enviado por correo no cuenta como entregado.</li>
+</ul>
 </section>
 <section id="evaluación" class="level1">
 <h1>Evaluación</h1>
-<p>La nota final valorará <strong>todo el proceso</strong> del análisis, teniendo en cuenta que algunos datos apenas requieren procesamiento mientras que otros requieren mucha limpieza o combinar fuentes. Hacer lo más básico visto en clase con unos datos similares a los de clase es válido, pero no esperéis una nota alta incluso estando perfecto.</p>
-<p>Es MUY IMPORTANTE que el trabajo incluya comentarios adecuados: NO describir lo obvio de una tabla o gráfico, sino explicar por qué es importante, qué implica y qué se puede inferir, siempre en coherencia con el objetivo.</p>
-<p>En la evaluación no continua el trabajo se <strong>defiende presencialmente</strong>, y la defensa también se puede pedir a quien esté en la continua: hay que saber explicar cada decisión del propio análisis.</p>
+<p>La nota final valora <strong>todo el proceso</strong> del análisis. Unos datos apenas requieren procesamiento y otros piden mucha limpieza o combinar fuentes, y eso se tiene en cuenta. Si los datos apenas piden procesamiento, se espera más de la modelización. Hacer lo más básico visto en clase con unos datos similares a los de clase es válido, y la nota que da es modesta aunque esté perfecto.</p>
+<p>Es MUY IMPORTANTE que el trabajo incluya comentarios adecuados. Un buen comentario explica por qué importa una tabla o un gráfico, qué implica y qué se puede inferir, en coherencia con la pregunta.</p>
+<p>En la evaluación no continua el trabajo se <strong>defiende presencialmente</strong>, y la defensa también se puede pedir a quien esté en la continua. En la defensa hay que saber explicar cada decisión del propio análisis.</p>
+<p>El peso del proyecto en la nota está en la página de <a href="Evaluacion.html">Evaluación</a>.</p>
 <section id="importante-plagio" class="level2">
 <h2 class="anchored" data-anchor-id="importante-plagio">IMPORTANTE: PLAGIO</h2>
 <ul>

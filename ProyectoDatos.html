@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Proyecto final: temas y fuentes de datos</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-4707fa15355eae53d1f4e6d4107f4d0a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+            <div id="quarto-search" class="" title="Buscar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Navegación de palanca" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Índice</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./ComoTrabajar.html"> 
+<span class="menu-text">Cómo trabajar</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./Datos.html"> 
+<span class="menu-text">Datos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./Contenidos.html"> 
+<span class="menu-text">Contenidos</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./Evaluacion.html"> 
+<span class="menu-text">Evaluación</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./ProyectoFinal.html"> 
+<span class="menu-text">Proyecto Final</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#sugerencias-del-curso" id="toc-sugerencias-del-curso" class="nav-link active" data-scroll-target="#sugerencias-del-curso">Sugerencias del curso</a></li>
+  <li><a href="#datos-usados-en-proyectos-de-otros-cursos" id="toc-datos-usados-en-proyectos-de-otros-cursos" class="nav-link" data-scroll-target="#datos-usados-en-proyectos-de-otros-cursos">Datos usados en proyectos de otros cursos</a></li>
+  <li><a href="#datos-que-ya-conocéis-del-curso" id="toc-datos-que-ya-conocéis-del-curso" class="nav-link" data-scroll-target="#datos-que-ya-conocéis-del-curso">Datos que ya conocéis del curso</a></li>
+  <li><a href="#microdatos-de-encuestas" id="toc-microdatos-de-encuestas" class="nav-link" data-scroll-target="#microdatos-de-encuestas">Microdatos de encuestas</a>
+  <ul class="collapse">
+  <li><a href="#españa" id="toc-españa" class="nav-link" data-scroll-target="#españa">España</a></li>
+  <li><a href="#europa" id="toc-europa" class="nav-link" data-scroll-target="#europa">Europa</a></li>
+  <li><a href="#otros-países" id="toc-otros-países" class="nav-link" data-scroll-target="#otros-países">Otros países</a></li>
+  </ul></li>
+  <li><a href="#datos-de-empresa-y-de-negocio" id="toc-datos-de-empresa-y-de-negocio" class="nav-link" data-scroll-target="#datos-de-empresa-y-de-negocio">Datos de empresa y de negocio</a>
+  <ul class="collapse">
+  <li><a href="#clientes-ventas-y-plataformas" id="toc-clientes-ventas-y-plataformas" class="nav-link" data-scroll-target="#clientes-ventas-y-plataformas">Clientes, ventas y plataformas</a></li>
+  <li><a href="#crédito" id="toc-crédito" class="nav-link" data-scroll-target="#crédito">Crédito</a></li>
+  <li><a href="#empresas-y-sus-cuentas" id="toc-empresas-y-sus-cuentas" class="nav-link" data-scroll-target="#empresas-y-sus-cuentas">Empresas y sus cuentas</a></li>
+  <li><a href="#repositorios" id="toc-repositorios" class="nav-link" data-scroll-target="#repositorios">Repositorios</a></li>
+  </ul></li>
+  <li><a href="#datos-abiertos-de-administraciones-y-organismos" id="toc-datos-abiertos-de-administraciones-y-organismos" class="nav-link" data-scroll-target="#datos-abiertos-de-administraciones-y-organismos">Datos abiertos de administraciones y organismos</a></li>
+  <li><a href="#paquetes-de-r-con-datos" id="toc-paquetes-de-r-con-datos" class="nav-link" data-scroll-target="#paquetes-de-r-con-datos">Paquetes de R con datos</a>
+  <ul class="collapse">
+  <li><a href="#datos-de-libros-de-texto" id="toc-datos-de-libros-de-texto" class="nav-link" data-scroll-target="#datos-de-libros-de-texto">Datos de libros de texto</a></li>
+  <li><a href="#paquetes-que-descargan-datos-de-una-fuente" id="toc-paquetes-que-descargan-datos-de-una-fuente" class="nav-link" data-scroll-target="#paquetes-que-descargan-datos-de-una-fuente">Paquetes que descargan datos de una fuente</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Proyecto final: temas y fuentes de datos</h1>
+<p class="subtitle lead">Universidad de Alicante, Curso 2026-2027 (Primer cuatrimestre)</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>OJO</strong>: esta lista es de datos, y cada conjunto admite preguntas muy distintas. Quien elige uno de la lista tiene los datos y le falta la pregunta.</p>
+<p>Antes de elegir, tened en cuenta estas cosas.</p>
+<ul>
+<li>Con datos de un repositorio como Kaggle es fácil encontrar el análisis ya hecho, así que la pregunta tiene que ser vuestra.</li>
+<li>Una sola empresa o un solo país a lo largo del tiempo dan muy pocas filas (cinco años son veinte trimestres).</li>
+<li>Valen los datos simulados por una fuente externa que imitan datos reales. Los que simuléis vosotros no valen.</li>
+<li>Los datos simulados del curso (como <code>tienda.csv</code>) no valen para el proyecto.</li>
+<li>Con datos del curso o de proyectos de otros años hay que hacer algo distinto de lo ya hecho.
+<ul>
+<li>Repetir lo que se hizo en clase o en otro proyecto puntúa muy bajo, y lo compruebo.</li>
+<li>Copiar un análisis ya hecho es plagio (ver la <a href="ProyectoFinal.html#importante-plagio">página del proyecto</a>).</li>
+</ul></li>
+</ul>
+<section id="sugerencias-del-curso" class="level1">
+<h1>Sugerencias del curso</h1>
+<ol type="1">
+<li><p><strong>Ventas de “Big Mart”</strong>. Los <a href="https://drive.google.com/file/d/1Tcr85g-zl_i1XdgAmljcvrB3Dq3_L9d4/view?usp=sharing">datos de Big Mart</a> recogen las ventas de 1.559 productos en 10 tiendas de una cadena durante 2013, con atributos de producto y de tienda.</p></li>
+<li><p><strong>Black Friday</strong>. Los <a href="https://www.dropbox.com/scl/fi/7097vyravm1nmgtq3hu8d/02black.zip?rlkey=qy9jqypyhzcpiav01i9b4jg9k&amp;dl=0">datos de Black Friday</a> son compras de los clientes de una cadena, con sus datos demográficos y la categoría de cada producto.</p></li>
+<li><p><strong>Concesión de préstamos</strong>. Los <a href="https://www.dropbox.com/s/5h7g2vped3qpbkk/03loan.zip?dl=0">datos de solicitudes de préstamo</a> de “Dream Housing Finance” traen el formulario de cada solicitante y si se le concedió.</p></li>
+<li><p><strong>Calidad crediticia</strong>. Los <a href="https://archive.ics.uci.edu/ml/datasets/Statlog+%28German+Credit+Data%29">datos de crédito alemanes</a> describen a los clientes de una entidad y dicen si fueron buenos o malos pagadores.</p></li>
+<li><p><strong>Servicio de bicicletas</strong>. “Capital BikeShare” publica los <a href="https://www.capitalbikeshare.com/system-data">datos de todos sus viajes</a>, con el inicio, el final, las estaciones y el tipo de usuario.</p></li>
+<li><p><strong>Renta de los individuos</strong>. Los <a href="https://www.dropbox.com/s/vho16xw59qczqpa/06census.zip?dl=0">datos del Censo de EE.UU.</a> traen características demográficas de cada persona y si su renta supera los 50 mil dólares anuales.</p></li>
+<li><p><strong>Airbnb</strong>. <a href="https://insideairbnb.com/get-the-data/">Inside Airbnb</a> publica los alojamientos de muchas ciudades, con su precio, sus características y sus valoraciones.</p></li>
+<li><p><strong>Respuesta del cliente</strong>. Los <a href="https://www.dropbox.com/s/9hfftmdbgrerv6h/13respuesta.zip?dl=0">datos de una campaña de “mailing”</a> recogen el historial de cada cliente y su respuesta a una petición de donación.</p></li>
+</ol>
+</section>
+<section id="datos-usados-en-proyectos-de-otros-cursos" class="level1">
+<h1>Datos usados en proyectos de otros cursos</h1>
+<p>Con estos datos se han hecho proyectos en cursos anteriores, cada uno con una pregunta distinta. Si los usáis, la pregunta y el análisis tienen que ser distintos de los ya hechos.</p>
+<ul>
+<li><a href="https://www.dropbox.com/s/zvvfs88xn8dt4no/07houses.zip?dl=0">Viviendas de Ames (Iowa)</a>: unas ochenta características de cada casa vendida y su precio.</li>
+<li><a href="https://geodacenter.github.io/data-and-lab/KingCounty-HouseSales2015/">Ventas de vivienda en el condado de King (Seattle)</a>: precio, superficie, estado y localización de cada venta de 2014 y 2015.</li>
+<li><a href="https://drive.google.com/file/d/1zz8kjIhEGSfKOS6YQOnSOEAoDKivQl0m/view?usp=sharing">Casas de Melbourne</a>: precio de venta, tipo de casa, barrio y agencia.</li>
+<li><a href="https://www.kaggle.com/datasets/laurabarreda/idealista-madrid-rental-real-state">Alquileres de Madrid en idealista</a> y <a href="https://www.kaggle.com/datasets/thedevastator/spanish-housing-dataset-location-size-price-and">vivienda en venta en España</a>: anuncios con precio, tamaño y zona.</li>
+<li><a href="https://www.dropbox.com/s/qic1yskj2gurcu3/08calif.zip?dl=0">Áreas de California y Pensilvania</a>: parque de viviendas y situación económica de cada área, de la <em>American Community Survey</em> de 2011.</li>
+<li><a href="https://data.cityofchicago.org/Public-Safety/Crimes-2001-to-present/ijzp-q8t2">Delitos de Chicago</a>: cada fila es un delito, con su tipo, lugar, hora y si hubo detención. Se pueden unir datos socioeconómicos de cada zona del mismo portal.</li>
+<li><a href="https://www.dropbox.com/s/zaptbme1txrhdhi/10taxis.zip?dl=0">Viajes en taxi de Nueva York</a>: origen, destino, hora, importe y propina de cada viaje. La fuente original es la <a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page">TLC</a>.</li>
+<li><a href="https://www.kaggle.com/datasets/mexwell/pizza-sales">Pedidos de una pizzería</a>: fecha, hora, tipo y precio de cada pedido de un año, que se pueden cruzar con un calendario de eventos.</li>
+<li><a href="https://www.kaggle.com/datasets/paperxd/all-computer-prices">Precios de ordenadores</a>: componentes de cada equipo y su precio.</li>
+<li><a href="https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset">Canciones de Spotify</a>: características de audio, género y popularidad de cada canción.</li>
+<li><a href="https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients">Impago de tarjetas de crédito en Taiwán</a>: datos del cliente, historial de pagos de seis meses y si impagó al mes siguiente.</li>
+<li><a href="https://archive.ics.uci.edu/dataset/572/taiwanese+bankruptcy+prediction">Quiebra de empresas</a>: ratios financieros de varios miles de empresas y si quebraron. Las quiebras son muy pocas.</li>
+<li>Fundamentales de empresas cotizadas (ratios contables y precio de la acción): sirven con muchas empresas en un mismo momento. Los estados financieros originales están más abajo, en los datos de empresa.</li>
+</ul>
+</section>
+<section id="datos-que-ya-conocéis-del-curso" class="level1">
+<h1>Datos que ya conocéis del curso</h1>
+<p>Con estos datos hay que hacer algo distinto de lo que se hizo en clase y en los ejercicios.</p>
+<ul>
+<li>La página de <a href="Datos.html">Datos</a> reúne los ficheros de cada tema.</li>
+<li><a href="https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&amp;cid=1254736176918&amp;menu=resultados&amp;idp=1254735976595">Microdatos de la EPA</a> (Tema 04): situación laboral de cada persona encuestada, con su edad, estudios y sector.</li>
+<li><a href="https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&amp;cid=1254736176807&amp;menu=resultados&amp;idp=1254735976608">Microdatos de la ECV</a> (ejercicio largo, bloque I): renta, pobreza y condiciones de vida de cada hogar.</li>
+<li><a href="https://archive.ics.uci.edu/dataset/222/bank+marketing">Bank Marketing</a> (Tema 09): llamadas de una campaña de un banco portugués y si el cliente contrató el depósito.</li>
+<li><a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a> (Tema 10): líneas de factura de una tienda en línea británica, con cliente, producto, cantidad y precio.</li>
+<li><a href="https://github.com/rfordatascience/tidytuesday/blob/master/data/2020/2020-02-11/readme.md">Reservas de hotel</a> (Tema 02): cada reserva de dos hoteles, con sus fechas, precio y si se canceló.</li>
+</ul>
+</section>
+<section id="microdatos-de-encuestas" class="level1">
+<h1>Microdatos de encuestas</h1>
+<p>Cada fila es una persona, un hogar o una empresa encuestados. Sirven para preguntas sobre empleo, salarios, renta, consumo o pobreza. Traen un diccionario de variables y pesos muestrales, como visteis con la EPA.</p>
+<section id="españa" class="level2">
+<h2 class="anchored" data-anchor-id="españa">España</h2>
+<ul>
+<li><a href="https://www.ine.es/prodyser/microdatos.htm">Microdatos del INE</a>: descarga libre de la EPA, la ECV, la Encuesta de Presupuestos Familiares (gasto de los hogares), las encuestas de salud y muchas más.</li>
+<li><a href="https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&amp;cid=1254736177025&amp;menu=resultados&amp;idp=1254735976596">Encuesta de Estructura Salarial</a>: salario de cada trabajador con su ocupación, antigüedad, contrato y datos de su empresa.</li>
+<li><a href="https://www.bde.es/wbe/es/estadisticas/temas/encuestas-hogares-individuos/">Encuestas a hogares del Banco de España</a>: renta, riqueza, deudas y competencias financieras de los hogares.</li>
+<li><a href="https://www.cis.es/">CIS</a>: encuestas de opinión con las características de cada entrevistado.</li>
+</ul>
+</section>
+<section id="europa" class="level2">
+<h2 class="anchored" data-anchor-id="europa">Europa</h2>
+<ul>
+<li><a href="https://ec.europa.eu/eurostat/web/microdata/public-microdata">Microdatos públicos de Eurostat</a>: ficheros de la encuesta de fuerza de trabajo (EU-LFS) y de la de renta y condiciones de vida (EU-SILC), preparados para practicar.</li>
+<li><a href="https://ec.europa.eu/eurostat/web/microdata/access">Microdatos de Eurostat para investigación</a>: los ficheros completos exigen que la universidad esté reconocida y que Eurostat apruebe un proyecto. El trámite es largo para este trabajo.</li>
+<li><a href="https://www.europeansocialsurvey.org/data-portal">European Social Survey</a>: actitudes, valores y situación laboral de personas de unos treinta países, con registro gratuito.</li>
+<li><a href="https://www.ecb.europa.eu/stats/ecb_surveys/consumer_exp_survey/html/index.en.html">Encuesta de Expectativas de los Consumidores del BCE</a>: panel mensual de hogares con sus expectativas de inflación, su renta y su consumo.</li>
+<li><a href="https://www.eurofound.europa.eu/en/surveys-and-data/surveys/european-working-conditions-survey">Encuesta Europea de Condiciones de Trabajo</a>: horarios, tareas, salud y satisfacción de los trabajadores.</li>
+<li><a href="https://share-eric.eu/data/">SHARE</a>: salud, jubilación y situación económica de los mayores de 50 años, con registro.</li>
+</ul>
+</section>
+<section id="otros-países" class="level2">
+<h2 class="anchored" data-anchor-id="otros-países">Otros países</h2>
+<ul>
+<li><a href="https://usa.ipums.org/usa/">IPUMS USA</a>, <a href="https://cps.ipums.org/cps/">IPUMS CPS</a> e <a href="https://international.ipums.org/international/">IPUMS International</a>: censos y encuestas de empleo de EE.UU. y de muchos países, armonizados. Se eligen las variables y se descarga con registro gratuito.</li>
+<li><a href="https://www.census.gov/programs-surveys/acs/microdata.html">American Community Survey</a> y <a href="https://www.census.gov/programs-surveys/cps/data.html">Current Population Survey</a>: renta, empleo, vivienda y estudios de personas y hogares de EE.UU.</li>
+<li><a href="https://www.bls.gov/cex/pumd.htm">Consumer Expenditure Survey</a>: gasto de los hogares de EE.UU. partida a partida, con sus ingresos.</li>
+<li><a href="https://ukdataservice.ac.uk/">UK Data Service</a>: encuestas británicas de hogares, empleo y empresas, con registro.</li>
+<li><a href="https://www.icpsr.umich.edu/">ICPSR</a> y <a href="https://www.openicpsr.org/openicpsr/">openICPSR</a>: depósito de datos de investigación. El segundo guarda los datos de artículos de economía publicados.</li>
+<li><a href="https://microdata.worldbank.org/">Biblioteca de microdatos del Banco Mundial</a>: miles de encuestas de hogares y de empresas de países en desarrollo.</li>
+<li><a href="https://www.oecd.org/en/about/programmes/pisa/pisa-data.html">PISA</a> y <a href="https://www.oecd.org/en/about/programmes/piaac/piaac-data.html">PIAAC</a>: resultados de alumnos y competencias de adultos, con su entorno familiar y laboral.</li>
+<li><a href="https://www.icfes.gov.co/investigaciones/data-icfes/">Saber 11 del ICFES</a> (Colombia): resultados del examen de acceso a la universidad y contexto de cada estudiante.</li>
+<li>La lista de <a href="https://www.aeaweb.org/about-aea/committees/economic-statistics/data-resources">recursos de datos de la American Economic Association</a> enlaza muchas más fuentes.</li>
+</ul>
+</section>
+</section>
+<section id="datos-de-empresa-y-de-negocio" class="level1">
+<h1>Datos de empresa y de negocio</h1>
+<p>Cada fila es un cliente, un pedido, un producto, un préstamo o una empresa. Sirven para preguntas de ventas, precios, clientes, crédito y riesgo.</p>
+<section id="clientes-ventas-y-plataformas" class="level2">
+<h2 class="anchored" data-anchor-id="clientes-ventas-y-plataformas">Clientes, ventas y plataformas</h2>
+<ul>
+<li><a href="https://insideairbnb.com/get-the-data/">Inside Airbnb</a>: anuncios, calendario y reseñas por ciudad, también de ciudades españolas.</li>
+<li><a href="https://business.yelp.com/data/resources/open-dataset/">Yelp Open Dataset</a>: negocios, reseñas y usuarios de varias ciudades. Es grande y viene en JSON.</li>
+<li><a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Olist</a>: unos 100.000 pedidos de comercio electrónico de Brasil en varias tablas enlazadas (clientes, productos, pagos, envíos, reseñas).</li>
+<li><a href="https://www.dunnhumby.com/source-files/">dunnhumby</a>: cestas de la compra de hogares, con precios, promociones y campañas de una cadena de supermercados.</li>
+<li><a href="https://www.kaggle.com/datasets/blastchar/telco-customer-churn">Abandono de clientes de una operadora</a>: servicios contratados, factura y si el cliente se dio de baja. Es pequeño y está muy analizado.</li>
+<li><a href="https://s3.amazonaws.com/capitalbikeshare-data/index.html">Viajes de Capital Bikeshare</a> y <a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page">de los taxis de Nueva York</a>: millones de viajes con hora, origen y destino. Sirven para preguntas de demanda y de operaciones.</li>
+<li><a href="https://www.nyc.gov/site/finance/property/property-rolling-sales-data.page">Ventas de inmuebles de Nueva York</a>: precio, tipo de edificio, superficie y barrio de cada venta.</li>
+</ul>
+</section>
+<section id="crédito" class="level2">
+<h2 class="anchored" data-anchor-id="crédito">Crédito</h2>
+<ul>
+<li><a href="https://www.kaggle.com/c/home-credit-default-risk">Home Credit</a>: solicitudes de préstamo con el historial del cliente en varias tablas y si hubo impago.</li>
+<li><a href="https://www.kaggle.com/datasets/brycecf/give-me-some-credit-dataset">Give Me Some Credit</a>: situación financiera de 250.000 prestatarios y si impagaron en dos años.</li>
+<li><a href="https://relational.fel.cvut.cz/dataset/Financial">Banco checo (Berka)</a>: cuentas, clientes, transacciones y préstamos de un banco en ocho tablas enlazadas.</li>
+</ul>
+</section>
+<section id="empresas-y-sus-cuentas" class="level2">
+<h2 class="anchored" data-anchor-id="empresas-y-sus-cuentas">Empresas y sus cuentas</h2>
+<ul>
+<li><a href="https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets">Estados financieros de la SEC</a>: cuentas trimestrales y anuales de las cotizadas de EE.UU., de descarga libre.</li>
+<li><a href="https://download.companieshouse.gov.uk/en_accountsdata.html">Cuentas de Companies House</a>: cuentas depositadas por empresas británicas, incluidas las no cotizadas.</li>
+<li><a href="https://www.enterprisesurveys.org/">Enterprise Surveys del Banco Mundial</a>: ventas, empleo, financiación y obstáculos de empresas de muchos países, con registro.</li>
+<li>SABI (empresas españolas) y Orbis (de todo el mundo) son bases de pago con balances de millones de empresas. Si os interesan, buscad vosotros si la Biblioteca da acceso en su <a href="https://biblioteca.ua.es/es/encuentra-informacion/recursos-e/recursos-e-libros-electronicos-revistas-electronicas-y-bases-de-datos.html">buscador de bases de datos</a>.</li>
+</ul>
+</section>
+<section id="repositorios" class="level2">
+<h2 class="anchored" data-anchor-id="repositorios">Repositorios</h2>
+<ul>
+<li><a href="https://www.kaggle.com/datasets">Kaggle</a>, el <a href="https://archive.ics.uci.edu/datasets">repositorio de la UCI</a> y <a href="https://www.openml.org/">OpenML</a> tienen conjuntos de datos ya preparados. Mirad de dónde sale cada uno, porque algunos son inventados.</li>
+<li><a href="https://gabors-data-analysis.com/datasets/">Datos del libro de Békés y Kézdi</a>: hoteles, Airbnb, empresas y salarios, pensados para análisis económico.</li>
+<li><a href="https://github.com/rfordatascience/tidytuesday">TidyTuesday</a>: un conjunto de datos nuevo cada semana, de temas muy variados.</li>
+</ul>
+</section>
+</section>
+<section id="datos-abiertos-de-administraciones-y-organismos" class="level1">
+<h1>Datos abiertos de administraciones y organismos</h1>
+<p>Muchos de estos datos son tablas ya agregadas (por país, provincia, municipio o mes). Sirven si la unidad agregada da filas suficientes, como los municipios o las secciones censales.</p>
+<ul>
+<li><a href="https://www.ine.es/">INE</a>: además de los microdatos, tablas por municipio, provincia y sector, y <a href="https://www.ine.es/experimental/">estadísticas experimentales</a> como la renta por sección censal.</li>
+<li><a href="https://datos.gob.es/es/catalogo">datos.gob.es</a>: catálogo de los datos abiertos de las administraciones españolas.</li>
+<li>Portales de <a href="https://datos.madrid.es/">Madrid</a>, <a href="https://opendata-ajuntament.barcelona.cat/">Barcelona</a> y la <a href="https://dadesobertes.gva.es/">Generalitat Valenciana</a>: registros de servicios públicos, como accidentes, multas, contratos o consumo eléctrico por zona.</li>
+<li><a href="https://www.sepe.es/HomeSepe/que-es-el-sepe/estadisticas/datos-estadisticos/municipios.html">Paro registrado y contratos por municipio (SEPE)</a>: una fila por municipio y mes.</li>
+<li><a href="https://www.ree.es/es/datos/apidatos">Red Eléctrica</a>: demanda, generación y precios de la electricidad, por horas.</li>
+<li><a href="https://www.bde.es/wbe/es/estadisticas/">Estadísticas del Banco de España</a>: series financieras y agregados de las cuentas de las empresas por sector y tamaño.</li>
+<li><a href="https://ec.europa.eu/eurostat/data/database">Eurostat</a> y <a href="https://data.europa.eu/">data.europa.eu</a>: estadísticas comparables de países y regiones europeos.</li>
+<li><a href="https://databank.worldbank.org/source/world-development-indicators">Banco Mundial</a>, <a href="https://data-explorer.oecd.org/">OCDE</a>, <a href="https://fred.stlouisfed.org/">FRED</a> y <a href="https://ourworldindata.org/">Our World in Data</a>: indicadores por país y año, y series macroeconómicas.</li>
+<li><a href="https://data.cityofchicago.org/">Datos abiertos de Chicago</a> y <a href="https://opendata.cityofnewyork.us/">de Nueva York</a>: registros individuales de delitos, licencias, inspecciones o llamadas de servicio.</li>
+<li><a href="https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads">Compraventas de vivienda de Inglaterra y Gales</a> y <a href="https://www.data.gouv.fr/datasets/demandes-de-valeurs-foncieres">de Francia</a>: precio, fecha y dirección de cada venta registrada.</li>
+<li><a href="https://www.datos.gov.co/">Datos abiertos de Colombia</a>: registros de educación, salud y contratación pública.</li>
+</ul>
+</section>
+<section id="paquetes-de-r-con-datos" class="level1">
+<h1>Paquetes de R con datos</h1>
+<p>Los datos se cargan con <code>data()</code> tras instalar el paquete. Muchos son de manual: tienen pocas filas, vienen ya limpios y su análisis está en el libro. El <a href="https://vincentarelbundock.github.io/Rdatasets/articles/data.html">índice Rdatasets</a> da las filas y columnas de cada conjunto de datos, así que miradlo antes de elegir.</p>
+<section id="datos-de-libros-de-texto" class="level2">
+<h2 class="anchored" data-anchor-id="datos-de-libros-de-texto">Datos de libros de texto</h2>
+<ul>
+<li><a href="https://cran.r-project.org/package=wooldridge"><code>wooldridge</code></a>, <a href="https://cran.r-project.org/package=AER"><code>AER</code></a> y <a href="https://cran.r-project.org/package=Ecdat"><code>Ecdat</code></a>: los ejemplos de los manuales de econometría (salarios, consumo, empresas). La mayoría tiene cientos o pocos miles de filas.</li>
+<li><a href="https://cran.r-project.org/package=causaldata"><code>causaldata</code></a>: datos de artículos de economía usados en libros de efectos causales.</li>
+<li><a href="https://cran.r-project.org/package=ISLR2"><code>ISLR2</code></a>: los datos del libro de aprendizaje estadístico (crédito, salarios, ventas).</li>
+<li><a href="https://cran.r-project.org/package=modeldata"><code>modeldata</code></a> y <a href="https://cran.r-project.org/package=AmesHousing"><code>AmesHousing</code></a>: los ejemplos de <code>tidymodels</code>, entre ellos las viviendas de Ames y varios de clientes y préstamos.</li>
+<li><a href="https://cran.r-project.org/package=hdm"><code>hdm</code></a>: datos de crecimiento de países, con menos de cien filas, y otros de artículos de economía.</li>
+<li><a href="https://cran.r-project.org/package=openintro"><code>openintro</code></a>, <a href="https://cran.r-project.org/package=moderndive"><code>moderndive</code></a> y <a href="https://cran.r-project.org/package=fivethirtyeight"><code>fivethirtyeight</code></a>: datos de cursos de introducción y de reportajes, de temas muy variados.</li>
+<li><a href="https://cran.r-project.org/package=gapminder"><code>gapminder</code></a> y <a href="https://cran.r-project.org/package=pwt10"><code>pwt10</code></a>: renta, población y otras magnitudes por país y año. Un solo país da muy pocas filas.</li>
+<li><a href="https://cran.r-project.org/package=nycflights13"><code>nycflights13</code></a>: los vuelos que salieron de Nueva York en 2013, con tablas de aviones, aeropuertos y tiempo. Es grande y está muy usado en tutoriales.</li>
+<li><a href="https://cran.r-project.org/package=completejourney"><code>completejourney</code></a>: las cestas de la compra de dunnhumby, listas para usar.</li>
+</ul>
+</section>
+<section id="paquetes-que-descargan-datos-de-una-fuente" class="level2">
+<h2 class="anchored" data-anchor-id="paquetes-que-descargan-datos-de-una-fuente">Paquetes que descargan datos de una fuente</h2>
+<ul>
+<li><a href="https://cran.r-project.org/package=eurostat"><code>eurostat</code></a>, <a href="https://cran.r-project.org/package=WDI"><code>WDI</code></a>, <a href="https://cran.r-project.org/package=OECD"><code>OECD</code></a>, <a href="https://cran.r-project.org/package=fredr"><code>fredr</code></a> y <a href="https://cran.r-project.org/package=rdbnomics"><code>rdbnomics</code></a>: tablas de Eurostat, el Banco Mundial, la OCDE, FRED y DBnomics. Son agregados por país, región y periodo.</li>
+<li><a href="https://github.com/es-ine/ineapir"><code>ineapir</code></a>: tablas del INE desde R.</li>
+<li><a href="https://cran.r-project.org/package=ipumsr"><code>ipumsr</code></a>: lee los extractos de microdatos pedidos en IPUMS.</li>
+<li><a href="https://cran.r-project.org/package=tidycensus"><code>tidycensus</code></a>: datos del censo de EE.UU. y de la <em>American Community Survey</em> por área geográfica, con una clave gratuita.</li>
+<li><a href="https://cran.r-project.org/package=tidyquant"><code>tidyquant</code></a>: precios de acciones y series financieras. Una sola acción es una serie temporal, con las pocas filas de siempre.</li>
+<li><a href="https://cran.r-project.org/package=mapSpain"><code>mapSpain</code></a> y <a href="https://cran.r-project.org/package=spanishoddata"><code>spanishoddata</code></a>: mapas de España y movilidad diaria entre zonas, para unir a otros datos.</li>
+</ul>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/albarran\.github\.io\/BigDataEcon\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
