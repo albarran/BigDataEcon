@@ -4,185 +4,194 @@ lang: es
 strip-comments: true
 ---
 
-<!-- BORRADOR 2026-27 (Claude, 4-sep). Cambios clave vs 25-26: rúbrica explícita de la propuesta
-     (extraída del feedback real de Pedro a las propuestas de dic-2025), ejemplo de propuesta
-     aceptable vs no aceptable (anonimizados), enlace al informe ejemplar, fechas por fijar. -->
+# Qué se pide
 
-# Objetivos
-
-Para el proyecto final debéis **proponer un tema** de estudio usando datos y las técnicas vistas
-en el curso. Podéis plantear un tema propio con datos disponibles por vuestro trabajo, contactos
-o búsqueda propia; durante el curso se darán también sugerencias de temas y fuentes de datos.
-
-El resultado debe ser un proyecto de análisis de datos en el ámbito de economía, empresa,
-negocios o finanzas (**"business analytics"**):
+El proyecto final es un análisis de datos **individual**, hecho con las técnicas del curso, sobre una pregunta
+de economía, de empresa o de finanzas (**"business analytics"**).
 
 ![](docs/figure/data-science-model.png){fig-align="center"}
 
-Por tanto, debe explicarse claramente:
+Tiene dos partes.
 
-1. **Objetivo** del análisis: qué cuestión se estudia y por qué es importante.
-2. Datos: qué datos se utilizan, de dónde proceden y por qué son adecuados para el objetivo.
-3. Procesamiento de los datos (importación, limpieza y transformación), discutiendo por qué es necesario para el análisis.
-4. Análisis exploratorio: qué información aprendemos de los datos y cómo ayuda a especificar los modelos.
-5. Modelización: cómo se especifican los modelos para alcanzar el objetivo, cómo se elige el modelo final.
-6. Comunicación efectiva de los resultados, discutiendo qué implican respecto al **objetivo** planteado.
+1. Una **propuesta** breve, que necesita mi respuesta antes de empezar.
+2. Un **informe** con el análisis completo, que es lo que se evalúa.
 
-<!-- Pendiente de publicar el informe ejemplar (LabFin00 renderizado; fuente en
-     legacy2025-26/Proyect01_ejemplo_LabFin00.Rmd desde el 8-sep); al hacerlo, descomentar:
-* Podéis ver un **informe ejemplar completo** (así se ve un trabajo bien hecho) [aquí](docs/Proyect01_ejemplo_LabFin00.html).
--->
+# Qué se entrega al final: el informe
 
-# La propuesta: qué tiene que tener SÍ o SÍ
+El resultado es un **informe reproducible** elaborado con las herramientas del curso. Explica con claridad:
 
-Uno de los objetivos de pediros una propuesta es que PENSÉIS CUIDADOSAMENTE lo que vais a hacer
-y lo plasméis en un texto breve pero claro y concreto. Así evitamos que, cuando esté a punto de
-acabar el plazo, las cosas no cuadren (porque no están pensadas) y surjan el agobio o la
-imposibilidad de entregar.
+1. La **pregunta** y quién usa la respuesta.
+2. Los **datos**, de dónde proceden y por qué sirven para esa pregunta.
+3. El **procesamiento** de los datos y por qué hace falta.
+4. El **análisis exploratorio**, con lo que se aprende de los datos y cómo ayuda a plantear los modelos.
+5. La **modelización**, con lo que se esperaba de cada modelo, lo que resultó y cómo se elige el modelo final.
+6. La **aplicación** de los resultados a la decisión planteada.
 
-Una propuesta aceptable responde con CONCRECIÓN a estas cuatro cosas:
+El trabajo tiene que ser **mínimamente presentable**, una historia que los datos cuentan y que escribís con
+vuestros conocimientos de *universitarios*.
 
-1. **OBJETIVO claro y para qué.** El objetivo NO es "predecir" o "identificar factores" a secas:
-   es para qué quieres predecir o identificar, a quién le sirve (empresa, inversor, política) y
-   cómo se usará el resultado. Si no sabes el objetivo, no sabes qué datos necesitas, cómo
-   limpiarlos ni qué modelos utilizar.
+* El informe es para un jefe o un cliente, así que las salidas en bruto de R se quedan fuera.
+* Las tablas caben en los márgenes y los gráficos se leen.
+* Cada tabla y cada gráfico lleva un comentario de lo que aporta a la pregunta.
 
-2. **Nada de trivialidades.** Es obvio que hay que limpiar, explorar, visualizar y concluir; eso
-   ya se sabe. Lo importante es CÓMO en concreto, y eso depende de tu objetivo.
+El informe se entrega hasta el **miércoles 27 de enero de 2027 a las 23:59**, como se explica en [la entrega final](#la-entrega-final).
 
-3. **DATOS concretos.** Qué variables exactamente, cuántas observaciones, con qué frecuencia,
-   y si ya has comprobado que están disponibles. "Buscaré datos de X" no es un plan de datos.
-   Piensa si el tamaño muestral es suficiente para lo que quieres hacer.
+# La propuesta
 
-4. **MODELADO concreto.** ¿Tu problema es de REGRESIÓN o de CLASIFICACIÓN? ¿Quieres PREDECIR o
-   IDENTIFICAR FACTORES? Son objetivos distintos que usan los modelos de forma distinta (y si
-   quieres ambos, explica cómo se integran). ¿Qué modelos piensas usar y por qué encajan con tu
-   objetivo? "Y si es necesario, otras técnicas" no es concreto.
+La propuesta sirve para que PENSÉIS CUIDADOSAMENTE lo que vais a hacer y lo dejéis escrito de forma breve,
+clara y concreta. Así se evita que, cuando el plazo de entrega esté a punto de acabar, las cosas no cuadren
+(porque no estaban pensadas) y lleguen el agobio o la imposibilidad de entregar.
 
-5. **APLICACIÓN.** El trabajo NO termina obteniendo una predicción o unos coeficientes: debe
-   incluir una breve aplicación de cómo tus resultados determinan una decisión concreta
-   (aprobar o denegar, a quién dirigir la campaña, qué umbral usar según los costes de cada
-   error...). Piensa quién usaría tu modelo y para decidir qué.
+Una propuesta no consiste en elegir unos datos o un tema, sino en plantear **una pregunta que esos datos
+permiten contestar**. Son cuatro respuestas cortas:
 
-<!-- DESVELAR cuando se abra el plazo de propuestas (los ejemplos tienen más sentido entonces):
+1. **La pregunta**, y si queréis predecir o medir un efecto.
+2. **Quién decide con la respuesta** y qué hace distinto según lo que salga.
+3. **Los datos**: qué información tienen, cómo la convertís en la que necesita vuestra pregunta y qué no podréis contestar.
+4. **Los modelos**: qué esperáis de cada uno con esa pregunta y esos datos.
 
-### Ejemplo de propuesta NO aceptable
+Antes de escribirla, leed [cómo contestar cada pregunta](ProyectoPropuesta.html). Ayudan también:
 
-> "Me gustaría analizar el precio de las acciones para ver si están sobrevaloradas. Buscaría
-> datos de las empresas que me interesan (unas 16, podría añadir alguna más). Haría limpieza,
-> exploración y visualización con lo visto en clase y usaría los modelos del último mes para
-> predecir el precio o clasificar las acciones."
+* [Dos ejemplos](ProyectoEjemplos.html), uno aceptable y otro que no lo es.
+* Un [asistente](ProyectoAsistente.html) para preparar la propuesta con una IA.
+* [Temas y fuentes de datos](ProyectoDatos.html).
 
-Falla en todo: objetivo difuso (¿predecir? ¿clasificar? ¿respecto a qué criterio?), se centra en
-trivialidades, datos sin concretar (¿qué empresas? ¿qué variables? ¿bastan 16 observaciones?) y
-modelado vago.
+## Cómo y cuándo se envía
 
-### Ejemplo de propuesta aceptable
+* La propuesta se envía por el [formulario de propuesta]({{< var propuesta-formulario >}}), con la cuenta de la universidad.
+* El identificador es el mismo de las entregas del curso (ver [Cómo trabajar](ComoTrabajar.html)).
+* El formulario ya está abierto, y las propuestas se comentan según llegan.
+* Empiezo a comentarlas con las enviadas hasta el **{{< var propuesta-plazo >}}**.
+* Conviene enviarla cuanto antes, porque el trabajo empieza cuando tenéis mi respuesta.
 
-> "Objetivo: ayudar a una cadena minorista a decidir a qué clientes dirigir una campaña de
-> retención. Con los datos de X (~7.000 clientes, variables de compra, antigüedad, quejas y una
-> indicadora de baja en el último año, disponibilidad comprobada), plantearé un problema de
-> CLASIFICACIÓN (baja sí/no). Tras explorar qué variables se asocian con la baja, compararé
-> regresión logística y random forest evaluando en muestra de prueba, y elegiré el umbral de
-> clasificación según el coste de perder un cliente frente al coste de la campaña."
+## Qué respuesta recibís
 
-FIN DEL BLOQUE A DESVELAR -->
+Al enviar el formulario os llega por correo una copia de vuestra propuesta. Después recibís mi respuesta, que
+es una de estas cuatro:
 
-* Enviad la propuesta cuanto antes (el canal para enviarla se anunciará durante el curso), PERO
-  debéis esperar a mi visto bueno para asegurar que tiene sentido y que los trabajos son
-  diferentes (los datos pueden ser los mismos, pero NO con el mismo objetivo).
+| Respuesta                   | Qué significa                                                     |
+|-----------------------------|-------------------------------------------------------------------|
+| Visto bueno                 | Podéis empezar el trabajo.                                        |
+| Visto bueno con condiciones | Podéis empezar, y el trabajo tiene que resolver lo que os indico. |
+| Corregir                    | Enviáis de nuevo el formulario con lo señalado ya corregido.      |
+| Hablar                      | Lo vemos en clase o en tutoría, con vuestros datos delante.       |
 
-# Algunas sugerencias sobre temas y fuentes de datos
+Si la propuesta corregida sigue sin valer, enviáis otra.
 
-**OJO**: estas sugerencias NO son "opciones" que se eligen tal cual. Sugieren ideas: con los
-mismos datos y en el mismo contexto se pueden plantear objetivos muy distintos. Tendréis que
-concretar y desarrollar la vuestra (ver los cuatro puntos de la propuesta).
+# La entrega final
 
-1. **Ventas de "Big Mart"**. Datos de ventas de 1.559 productos durante 2013 en 10 tiendas de
-   la cadena americana "Big Mart", con atributos de cada producto y tienda. Se puede construir
-   un modelo predictivo o de clasificación de las ventas de cada producto en una tienda, y
-   entender qué propiedades de productos y tiendas juegan un papel clave. Los datos están
-   [aquí](https://drive.google.com/file/d/1Tcr85g-zl_i1XdgAmljcvrB3Dq3_L9d4/view?usp=sharing).
-
-2. **Black Friday**. "ABC Private Limited" quiere comprender el comportamiento de compra de
-   varios productos y categorías. Hay un resumen de compras de clientes con sus datos
-   demográficos. Un modelo para predecir compras (o clasificar compras de gran volumen) ayuda a
-   crear ofertas personalizadas. Los datos
-   [aquí](https://www.dropbox.com/scl/fi/7097vyravm1nmgtq3hu8d/02black.zip?rlkey=qy9jqypyhzcpiav01i9b4jg9k&dl=0).
-
-3. **Concesión de préstamos**. "Dream Housing Finance" quiere automatizar la decisión de
-   elegibilidad de préstamos con los datos del formulario de solicitud, identificando los
-   segmentos de clientes susceptibles de recibirlos. Datos y descripción
-   [aquí](https://www.dropbox.com/s/5h7g2vped3qpbkk/03loan.zip?dl=0).
-
-4. **Clasificación de la calidad crediticia**. Datos de una compañía de crédito alemana,
-   [aquí](https://archive.ics.uci.edu/ml/datasets/Statlog+%28German+Credit+Data%29).
-
-5. **Servicio de bicicletas**. "Capital BikeShare" ofrece bicicletas compartidas: a dónde van
-   sus usuarios, cuándo viajan, qué paradas son más populares, qué días hay más viajes.
-   Información [aquí](https://www.capitalbikeshare.com/system-data).
-
-6. **Renta de los individuos**. Con características demográficas del Censo de EE.UU., construir
-   un modelo predictivo del nivel de renta (mayor o menor de 50 mil dólares anuales), usable
-   por ejemplo para detección de fraude. Datos
-   [aquí](https://www.dropbox.com/s/vho16xw59qczqpa/06census.zip?dl=0).
-
-7. **Airbnb**. En este [enlace](https://insideairbnb.com/get-the-data/) hay datos de Airbnb
-   para muchas ciudades; se pueden analizar, por ejemplo, los determinantes de la satisfacción
-   de los usuarios. También hay datos de Airbnb en [Kaggle](https://www.kaggle.com/datasets).
-
-8. **Predicción de respuesta del cliente**. Datos de una campaña de "mailing" directo con
-   características demográficas e historial de los clientes: predecir su respuesta al contacto
-   para maximizar el importe de una donación. Datos y descripción
-   [aquí](https://www.dropbox.com/s/9hfftmdbgrerv6h/13respuesta.zip?dl=0).
-
-<!-- Sugerencias RETIRADAS de la vista (revisar/repensar antes de desvelar):
-- Precios de las casas, Delitos, Propinas en taxis NY (revisar links y enfoque).
-- Precio de las acciones (usfundamentals.com posiblemente caído; además atrae propuestas vagas,
-  ver feedback 25-26).
-- Stock pairs (complejo: exigía consultar antes; y ahora coincide con el TFG de un estudiante).
-El resto del material antiguo está en el historial git del repo y en legacy2025-26/. -->
-
-# Resultado final
-
-El resultado será un **informe reproducible** elaborado con las herramientas del curso (las
-veremos en clase). El trabajo debe ser **mínimamente presentable**: no se trata de "amontonar"
-resultados, sino de presentar una historia que los datos cuentan usando vuestros conocimientos
-como *universitarios*. En particular: NO mostréis salidas en bruto en un documento para un jefe
-o cliente, NO pongáis tablas que exceden los márgenes ni gráficos ilegibles, y COMENTAD lo que
-aporta cada resultado al objetivo (no lo obvio).
-
-Los detalles del formato de entrega y los **plazos** (de la propuesta y de la entrega final) se
-anunciarán durante el curso con suficiente antelación.
-
-<!-- REPENSAR (Pedro, 6-sep): mecánica de entrega (formulario de Google u otro), formato de los
-ficheros y nombres con DNI, fechas concretas. No publicar detalles hasta decidirlo.
-Pendiente también: revisar los Responses/feedback del formulario del año pasado en Gmail para
-afinar la orientación (el borrador actual usa el corpus local 0admin/valoracion-proyectos). -->
-
-<!--
-# Plazos
-* Propuesta de tema: antes del [FECHA POR FIJAR: última semana de clases].
-* Entrega final: antes del [FECHA POR FIJAR: finales de enero de 2027].
--->
+* El trabajo se entrega por el [formulario de entrega final]({{< var proyecto-entrega-formulario >}}), con la cuenta de la universidad.
+* El plazo termina el **miércoles 27 de enero de 2027 a las 23:59**.
+* Se entrega un solo fichero, **`Final_ID.zip`**, con todo lo necesario dentro:
+  - `Final_ID.qmd`, el documento con el código y los comentarios;
+  - `Final_ID.html`, el resultado de renderizarlo, con `embed-resources: true`;
+  - los datos y cualquier otro fichero que el `.qmd` necesite para renderizar.
+* `ID` es el identificador que escribís en el formulario (ver [cómo se entrega](ComoTrabajar.html#entregar)).
+  - Por ejemplo, `Final_12345678.zip`, con `Final_12345678.qmd` y `Final_12345678.html` dentro.
+* El informe tiene que ser **reproducible**.
+  - Al descomprimir el zip, el `.qmd` renderiza en una sesión limpia de R, sin tocar nada.
+  - Las rutas a los datos son relativas a la carpeta del `.qmd`, como `data/misdatos.csv`.
+  - Si los datos pesan demasiado para el zip, el `.qmd` los descarga de su dirección o la escribís en el formulario.
+* En el formulario declaráis el uso de la IA, como en el ejercicio largo.
+  - Dos líneas sobre en qué la habéis usado y en qué no.
+  - Dos casillas que confirman que el trabajo es vuestro y que podéis explicar cada decisión.
+* Al enviar os llega un correo de confirmación, o de rechazo si el nombre o el contenido del zip fallan.
+* Podéis enviarlo más de una vez. Cuenta el último envío dentro de plazo.
+* Un fichero enviado por correo no cuenta como entregado.
 
 # Evaluación
 
-La nota final valorará **todo el proceso** del análisis, teniendo en cuenta que algunos datos
-apenas requieren procesamiento mientras que otros requieren mucha limpieza o combinar fuentes.
-Hacer lo más básico visto en clase con unos datos similares a los de clase es válido, pero no
-esperéis una nota alta incluso estando perfecto.
+La nota final valora **todo el proceso** del análisis.
+Unos datos apenas requieren procesamiento y otros piden mucha limpieza o combinar fuentes, y eso se tiene en cuenta.
+Si los datos apenas piden procesamiento, se espera más de la modelización.
+Hacer lo más básico visto en clase con unos datos similares a los de clase es válido, y la nota que da es modesta aunque esté perfecto.
 
-Es MUY IMPORTANTE que el trabajo incluya comentarios adecuados: NO describir lo obvio de una
-tabla o gráfico, sino explicar por qué es importante, qué implica y qué se puede inferir,
-siempre en coherencia con el objetivo.
+Es MUY IMPORTANTE que el trabajo incluya comentarios adecuados.
+Un buen comentario explica por qué importa una tabla o un gráfico, qué implica y qué se puede inferir, en coherencia con la pregunta.
 
-En la evaluación no continua el trabajo se **defiende presencialmente**, y la defensa también se
-puede pedir a quien esté en la continua: hay que saber explicar cada decisión del propio análisis.
+En la evaluación no continua el trabajo se **defiende presencialmente**, y la defensa también se puede pedir a quien esté en la continua.
+En la defensa hay que saber explicar cada decisión del propio análisis.
+
+El peso del proyecto en la nota está en la página de [Evaluación](Evaluacion.html).
 
 ## IMPORTANTE: PLAGIO
 
-* Seguro que podéis encontrar análisis ya realizados sobre vuestra propuesta, en internet o de
-  estudiantes de cursos anteriores. *Yo también.*
-* La detección de plagio supondrá automáticamente el suspenso en todas las convocatorias de la
-  asignatura en este curso académico y el inicio de la apertura de un expediente.
+* Seguro que podéis encontrar análisis ya realizados sobre vuestra propuesta, en internet o de estudiantes de cursos anteriores. *Yo también.*
+* La detección de plagio supondrá automáticamente el suspenso en todas las convocatorias de la asignatura en este curso académico y el inicio de la apertura de un expediente.
+
+::: {.content-hidden}
+
+INTERNO, para Pedro (no se publica). Borrador del 8-dic-2026, rehecho esa noche con el formulario de cuatro
+respuestas (ver `fable-2026-12-08.md` en esta carpeta).
+
+Variables nuevas en `_variables.yml` de cada web (CLAUDE.md §12, cada web solo lo suyo). Sin ellas la página
+sale con un aviso de variable sin definir, así que hay que definir las tres antes de publicar:
+
+- Las tres webs:
+  - `propuesta-formulario`: la dirección del formulario, que está sin crear (`formulario-propuesta.md`). La
+    frase «El formulario ya está abierto» se queda porque se abrirá antes de publicar (Pedro, 8-dic).
+- BigDataEcon (ECO):
+  - `propuesta-plazo: "domingo 13 de diciembre de 2026 a las 23:59"`
+  - `proyecto-modelos: "regresión lineal y logística, LASSO y ridge, árboles, random forest y boosting, vecinos más cercanos, Naive Bayes, SVM, redes neuronales y k-medias"`
+- ADE y MKT:
+  - `propuesta-plazo: "martes 15 de diciembre de 2026 a las 23:59"`. Lo confirma Pedro, y la condición es que
+    sea anterior al jueves 17.
+  - `proyecto-modelos: "regresión lineal y logística, LASSO y ridge, árboles, random forest y boosting, vecinos más cercanos, Naive Bayes, SVM y redes neuronales"`
+
+Decidido por Pedro el 8-dic y ya aplicado:
+
+- Entrega final el 27 de enero de 2027, escrita en «Resultado final». La hora, 23:59, es una propuesta y la
+  confirma Pedro.
+- Si la propuesta corregida sigue sin valer, se envía otra.
+- Datos simulados: se admiten los de una fuente externa con evidencia de que sirven para ejercicios de este
+  tipo; los que simula el alumno quedan fuera.
+- El uso de la IA se declara, como en el ejercicio largo. Aquí va como opción única (`formulario-propuesta.md`).
+- Cuatro respuestas (la pregunta, quién decide, los datos, los modelos), con límites de 250, 200, 450 y 400 caracteres. Los límites son una propuesta.
+- Un solo formulario para los tres grupos, sin fecha de cierre por ahora: las propuestas se comentan según
+  llegan, y el plazo de cada web es el de empezar a comentar (Pedro, 8-dic, 23 h).
+- Los datos se describen por la información que traen, y la respuesta 3 dice cómo esa información se
+  convierte en lo que se mide. Lo que se explica puede construirse con una regla.
+- El número de modelos se justifica: uno, en principio, se queda demasiado corto; dos, quizá.
+- Medir un efecto es el impacto de una variable sobre el resultado, y LASSO y los árboles quedan para decir
+  qué variables importan (`Tema06.qmd`, «Está orientada a predecir»; post-LASSO para hablar de efectos).
+
+Lo que decide Pedro y la página deja sin decir:
+
+- La fecha límite para tener el visto bueno.
+- El formato de la entrega final (en 2025-26, `Final_DNI.qmd`, `.html` y `.zip` por formulario). La página dice
+  que se anunciará en clase y en esta página.
+- La lista de modelos es la de los vistos en clase en cada grupo, y quien quiera puede usar otros (Pedro, 8-dic).
+- Si el ejemplo aceptable queda excluido como proyecto (cambio 7 de la revisión, sin aplicar) y si se publican
+  ejemplos armados con frases de propuestas reales de 2025-26, anónimas pero reconocibles por sus autores.
+- Si un cambio de datos o de pregunta después del visto bueno obliga a enviar otra propuesta. En sus correos
+  hay casos en los dos sentidos.
+- Los criterios de nota y los pesos por apartado. La sección de evaluación es la publicada, más una frase suya
+  repetida en los correos del 26-dic-2025 y del 8-ene-2026 («si esa parte no implica mucho trabajo se espera
+  más en la de modelizado»).
+
+Comprobaciones hechas y por hacer:
+
+- Cifras del ejemplo aceptable comprobadas el 8-dic-2026 sobre `bank-full.csv` del zip de la UCI, con Python
+  y, en la revisión, con R: 45.211 filas y 17 columnas, `pdays = -1` en 36.954. El margen por depósito y el coste por llamada son supuestos
+  del alumno, porque faltan en los datos.
+- Las cuatro respuestas del ejemplo miden 295, 353, 245 y 349 caracteres, dentro de sus límites.
+- El ejemplo aceptable sale de dos propuestas reales de 2025-26 sobre la campaña telefónica, retocadas y sin
+  datos personales, con la corrección que hizo Pedro a la regla (lo relevante es el umbral y el beneficio neto
+  en función de él, correo 37232 del 1-ene-2026).
+- La respuesta 4 del ejemplo está cotejada con las transparencias (`Tema06.qmd`, `Tema08.qmd`, `Tema09.qmd`) y
+  con ISLR2. Las citas, con sección y página, están en `fable-2026-12-08.md`, apartado «Modelos del ejemplo».
+- El ejemplo no aceptable mezcla tres propuestas reales sobre canciones. La pregunta alternativa es la de una
+  cuarta, de la que Pedro escribió que «tiene mucho sentido de negocio» (correo 37213).
+- El texto del asistente es copia de `evaluacion2627/asistente-propuestas.md`, que es la fuente. Comprobar en
+  el render que `{{{< var proyecto-modelos >}}}` se expande dentro del bloque de código. Si queda sin expandir,
+  la línea MODELOS VISTOS se saca del bloque.
+- El recuadro plegable del asistente es un `callout` con `collapse`. Si en las webs se prefiere otra forma, el
+  texto puede ir en una página aparte enlazada.
+- La imagen está en `figure/data-science-model.png` del repo y en `docs/figure/` de las webs.
+- Enlaces: los ocho de las sugerencias y los de Eurostat, datos.gob.es, Kaggle y UCI dieron 200 el 3-dic. El
+  del INE quedó sin comprobar. FRED se ha quitado de la lista porque sus series son de un solo país a lo largo
+  del tiempo, lo que estos correos rechazan como proyecto.
+- La sugerencia 5 (bicicletas) coincide con `ProyectoEjemplo2`. Si los ejemplos se publican, quitarla o avisar.
+- Sin renderizar: el encargo prohíbe `quarto render` de la web.
+
+:::

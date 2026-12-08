@@ -1,0 +1,68 @@
+---
+title: "Proyecto final: cómo contestar las cuatro preguntas de la propuesta"
+lang: es
+strip-comments: true
+---
+
+Esta página desarrolla las cuatro preguntas de la [propuesta](ProyectoFinal.html#la-propuesta). Hay [ejemplos](ProyectoEjemplos.html) de una propuesta aceptable y de una que no lo es.
+
+# 1. La pregunta
+
+* Es una pregunta de economía o de empresa, clarísima y concreta, que se puede contestar con datos.
+  - Un ejemplo es «¿a qué clientes debe llamar un banco para ofrecerles un depósito?».
+* «Analizar los factores que influyen en X» o «predecir X» describen lo que haréis, y falta el para qué.
+* La pregunta es una sola. Varias preguntas sueltas dispersan el trabajo y cuestan mucho más tiempo.
+* Decid si queréis **predecir** casos nuevos o **medir el efecto** de una variable sobre un resultado.
+  - Son dos objetivos distintos. A veces sirven los mismos modelos y a veces no.
+  - LASSO y los árboles no miden efectos, aunque dicen qué variables importan (Tema 06).
+
+# 2. Quién decide con la respuesta y qué hace distinto
+
+* Decid quién usa vuestra respuesta (una empresa, un banco, una administración) y qué hace distinto según
+  lo que salga, con una regla.
+  - En el ejemplo, el banco llama solo a los clientes cuya probabilidad estimada supera un umbral.
+* «Tomar decisiones basadas en datos», «optimizar recursos» o «pasarlo a marketing» dejan sin decir el cómo.
+* En el informe final esa regla se aplica a vuestros resultados.
+
+# 3. Los datos: por qué sirven para vuestra pregunta
+
+* Antes de enviar la propuesta, los datos están descargados y mirados en R. El enlace solo dice dónde están.
+* Lo que importa es la **información**: qué información tienen los datos y por qué sirve para vuestra pregunta.
+* Esa información casi nunca está tal cual en los datos, así que decid cómo la obtenéis con lo visto en el curso.
+  - Uniendo tablas, transformando variables, agregando, construyendo un indicador.
+  - Lo que queréis explicar puede estar ya en los datos o construirse con una regla que expliquéis.
+* Las filas que tenéis pueden ser otras que las que necesita el análisis.
+  - Con datos de cada viaje en bicicleta, predecir la demanda de cada estación a cada hora exige pasar a
+    una fila por estación y hora.
+* Decid también qué no podréis contestar con esa información.
+  - Lo que se conoce después de decidir no sirve para decidir, como la valoración que deja un cliente.
+  - Dieciséis empresas, o una sola empresa durante veinte trimestres, son muy pocas filas para estos modelos.
+* Dos trabajos pueden usar los mismos datos si sus preguntas son distintas.
+* Valen los datos simulados por una fuente externa que imitan datos reales. Los que simuléis vosotros no valen.
+
+# 4. Los modelos: qué esperáis de cada uno
+
+* Podéis usar los modelos vistos en clase, y quien quiera puede ir más allá.
+* De cada modelo que propongáis, explicad qué esperáis que haga con ESA pregunta y ESOS datos, y por qué.
+* La razón sale de vuestros datos y de la economía del problema.
+  - Puede haber muchas variables candidatas y pocas que de verdad ayuden.
+  - El efecto de una variable puede cambiar según otra, como el precio de una habitación según el barrio.
+  - Una relación puede cambiar de forma a partir de cierto valor.
+* Decid qué esperáis ver en el análisis exploratorio que os ayude a plantear los modelos.
+* «Voy a probar este modelo» o «si hace falta, usaré otros» dejan sin decir qué esperáis de él.
+* Las propiedades generales de cada modelo ya las conocemos, y valen para cualquier dato.
+* Lo que vale es justificar los modelos que proponéis, sean dos o veinte.
+  - Uno solo, en principio, se queda demasiado corto.
+* Después, con los resultados, el trabajo comprueba si cada modelo hizo lo que esperabais y cuál conviene.
+
+# Breve, y con la IA declarada
+
+* Las cuatro respuestas suman como mucho 1.300 caracteres, unas 210 palabras.
+  - Los límites son 250, 200, 450 y 400 caracteres, y el formulario rechaza lo que pase de ahí.
+* PENSAD y SED CONCRETOS, y también concisos.
+* Podéis preparar la propuesta con una IA, por ejemplo con el [asistente para la propuesta](ProyectoAsistente.html).
+  - Lo que enviéis tenéis que entenderlo y defenderlo.
+  - Una frase que suena bien y deja sin decir cómo se hace cuenta como una frase vacía.
+* Declarar el uso de la IA es obligatorio, como en el ejercicio largo.
+  - En el formulario se marca en qué la habéis usado.
+

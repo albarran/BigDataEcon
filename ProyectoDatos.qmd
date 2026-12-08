@@ -1,0 +1,192 @@
+---
+title: "Proyecto final: temas y fuentes de datos"
+lang: es
+strip-comments: true
+---
+
+**OJO**: esta lista es de datos, y cada conjunto admite preguntas muy distintas. Quien elige uno de la lista
+tiene los datos y le falta la pregunta.
+
+Antes de elegir, tened en cuenta estas cosas.
+
+* Con datos de un repositorio como Kaggle es fácil encontrar el análisis ya hecho, así que la pregunta tiene que ser vuestra.
+* Una sola empresa o un solo país a lo largo del tiempo dan muy pocas filas (cinco años son veinte trimestres).
+* Valen los datos simulados por una fuente externa que imitan datos reales. Los que simuléis vosotros no valen.
+* Los datos simulados del curso (como `tienda.csv`) no valen para el proyecto.
+* Con datos del curso o de proyectos de otros años hay que hacer algo distinto de lo ya hecho.
+  - Repetir lo que se hizo en clase o en otro proyecto puntúa muy bajo, y lo compruebo.
+  - Copiar un análisis ya hecho es plagio (ver la [página del proyecto](ProyectoFinal.html#importante-plagio)).
+
+# Sugerencias del curso
+
+1. **Ventas de "Big Mart"**. Los [datos de Big Mart](https://drive.google.com/file/d/1Tcr85g-zl_i1XdgAmljcvrB3Dq3_L9d4/view?usp=sharing)
+   recogen las ventas de 1.559 productos en 10 tiendas de una cadena durante 2013, con atributos de producto y de tienda.
+
+2. **Black Friday**. Los [datos de Black Friday](https://www.dropbox.com/scl/fi/7097vyravm1nmgtq3hu8d/02black.zip?rlkey=qy9jqypyhzcpiav01i9b4jg9k&dl=0)
+   son compras de los clientes de una cadena, con sus datos demográficos y la categoría de cada producto.
+
+3. **Concesión de préstamos**. Los [datos de solicitudes de préstamo](https://www.dropbox.com/s/5h7g2vped3qpbkk/03loan.zip?dl=0)
+   de "Dream Housing Finance" traen el formulario de cada solicitante y si se le concedió.
+
+4. **Calidad crediticia**. Los [datos de crédito alemanes](https://archive.ics.uci.edu/ml/datasets/Statlog+%28German+Credit+Data%29)
+   describen a los clientes de una entidad y dicen si fueron buenos o malos pagadores.
+
+5. **Servicio de bicicletas**. "Capital BikeShare" publica los [datos de todos sus viajes](https://www.capitalbikeshare.com/system-data),
+   con el inicio, el final, las estaciones y el tipo de usuario.
+
+6. **Renta de los individuos**. Los [datos del Censo de EE.UU.](https://www.dropbox.com/s/vho16xw59qczqpa/06census.zip?dl=0)
+   traen características demográficas de cada persona y si su renta supera los 50 mil dólares anuales.
+
+7. **Airbnb**. [Inside Airbnb](https://insideairbnb.com/get-the-data/) publica los alojamientos de muchas
+   ciudades, con su precio, sus características y sus valoraciones.
+
+8. **Respuesta del cliente**. Los [datos de una campaña de "mailing"](https://www.dropbox.com/s/9hfftmdbgrerv6h/13respuesta.zip?dl=0)
+   recogen el historial de cada cliente y su respuesta a una petición de donación.
+
+# Datos usados en proyectos de otros cursos
+
+Con estos datos se han hecho proyectos en cursos anteriores, cada uno con una pregunta distinta. Si los usáis, la pregunta y el análisis tienen que ser distintos de los ya hechos.
+
+* [Viviendas de Ames (Iowa)](https://www.dropbox.com/s/zvvfs88xn8dt4no/07houses.zip?dl=0): unas ochenta características de cada casa vendida y su precio.
+* [Ventas de vivienda en el condado de King (Seattle)](https://geodacenter.github.io/data-and-lab/KingCounty-HouseSales2015/): precio, superficie, estado y localización de cada venta de 2014 y 2015.
+* [Casas de Melbourne](https://drive.google.com/file/d/1zz8kjIhEGSfKOS6YQOnSOEAoDKivQl0m/view?usp=sharing): precio de venta, tipo de casa, barrio y agencia.
+* [Alquileres de Madrid en idealista](https://www.kaggle.com/datasets/laurabarreda/idealista-madrid-rental-real-state) y [vivienda en venta en España](https://www.kaggle.com/datasets/thedevastator/spanish-housing-dataset-location-size-price-and): anuncios con precio, tamaño y zona.
+* [Áreas de California y Pensilvania](https://www.dropbox.com/s/qic1yskj2gurcu3/08calif.zip?dl=0): parque de viviendas y situación económica de cada área, de la *American Community Survey* de 2011.
+* [Delitos de Chicago](https://data.cityofchicago.org/Public-Safety/Crimes-2001-to-present/ijzp-q8t2): cada fila es un delito, con su tipo, lugar, hora y si hubo detención. Se pueden unir datos socioeconómicos de cada zona del mismo portal.
+* [Viajes en taxi de Nueva York](https://www.dropbox.com/s/zaptbme1txrhdhi/10taxis.zip?dl=0): origen, destino, hora, importe y propina de cada viaje. La fuente original es la [TLC](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page).
+* [Pedidos de una pizzería](https://www.kaggle.com/datasets/mexwell/pizza-sales): fecha, hora, tipo y precio de cada pedido de un año, que se pueden cruzar con un calendario de eventos.
+* [Precios de ordenadores](https://www.kaggle.com/datasets/paperxd/all-computer-prices): componentes de cada equipo y su precio.
+* [Canciones de Spotify](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset): características de audio, género y popularidad de cada canción.
+* [Impago de tarjetas de crédito en Taiwán](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients): datos del cliente, historial de pagos de seis meses y si impagó al mes siguiente.
+* [Quiebra de empresas](https://archive.ics.uci.edu/dataset/572/taiwanese+bankruptcy+prediction): ratios financieros de varios miles de empresas y si quebraron. Las quiebras son muy pocas.
+* Fundamentales de empresas cotizadas (ratios contables y precio de la acción): sirven con muchas empresas en un mismo momento. Los estados financieros originales están más abajo, en los datos de empresa.
+
+# Datos que ya conocéis del curso
+
+Con estos datos hay que hacer algo distinto de lo que se hizo en clase y en los ejercicios.
+
+* La página de [Datos](Datos.html) reúne los ficheros de cada tema.
+* [Microdatos de la EPA](https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736176918&menu=resultados&idp=1254735976595) (Tema 04): situación laboral de cada persona encuestada, con su edad, estudios y sector.
+* [Microdatos de la ECV](https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736176807&menu=resultados&idp=1254735976608) (ejercicio largo, bloque I): renta, pobreza y condiciones de vida de cada hogar.
+* [Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+marketing) (Tema 09): llamadas de una campaña de un banco portugués y si el cliente contrató el depósito.
+* [Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) (Tema 10): líneas de factura de una tienda en línea británica, con cliente, producto, cantidad y precio.
+* [Reservas de hotel](https://github.com/rfordatascience/tidytuesday/blob/master/data/2020/2020-02-11/readme.md) (Tema 02): cada reserva de dos hoteles, con sus fechas, precio y si se canceló.
+
+# Microdatos de encuestas
+
+Cada fila es una persona, un hogar o una empresa encuestados.
+Sirven para preguntas sobre empleo, salarios, renta, consumo o pobreza.
+Traen un diccionario de variables y pesos muestrales, como visteis con la EPA.
+
+## España
+
+* [Microdatos del INE](https://www.ine.es/prodyser/microdatos.htm): descarga libre de la EPA, la ECV, la Encuesta de Presupuestos Familiares (gasto de los hogares), las encuestas de salud y muchas más.
+* [Encuesta de Estructura Salarial](https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736177025&menu=resultados&idp=1254735976596): salario de cada trabajador con su ocupación, antigüedad, contrato y datos de su empresa.
+* [Encuestas a hogares del Banco de España](https://www.bde.es/wbe/es/estadisticas/temas/encuestas-hogares-individuos/): renta, riqueza, deudas y competencias financieras de los hogares.
+* [CIS](https://www.cis.es/): encuestas de opinión con las características de cada entrevistado.
+
+## Europa
+
+* [Microdatos públicos de Eurostat](https://ec.europa.eu/eurostat/web/microdata/public-microdata): ficheros de la encuesta de fuerza de trabajo (EU-LFS) y de la de renta y condiciones de vida (EU-SILC), preparados para practicar.
+* [Microdatos de Eurostat para investigación](https://ec.europa.eu/eurostat/web/microdata/access): los ficheros completos exigen que la universidad esté reconocida y que Eurostat apruebe un proyecto. El trámite es largo para este trabajo.
+* [European Social Survey](https://www.europeansocialsurvey.org/data-portal): actitudes, valores y situación laboral de personas de unos treinta países, con registro gratuito.
+* [Encuesta de Expectativas de los Consumidores del BCE](https://www.ecb.europa.eu/stats/ecb_surveys/consumer_exp_survey/html/index.en.html): panel mensual de hogares con sus expectativas de inflación, su renta y su consumo.
+* [Encuesta Europea de Condiciones de Trabajo](https://www.eurofound.europa.eu/en/surveys-and-data/surveys/european-working-conditions-survey): horarios, tareas, salud y satisfacción de los trabajadores.
+* [SHARE](https://share-eric.eu/data/): salud, jubilación y situación económica de los mayores de 50 años, con registro.
+
+## Otros países
+
+* [IPUMS USA](https://usa.ipums.org/usa/), [IPUMS CPS](https://cps.ipums.org/cps/) e [IPUMS International](https://international.ipums.org/international/): censos y encuestas de empleo de EE.UU. y de muchos países, armonizados. Se eligen las variables y se descarga con registro gratuito.
+* [American Community Survey](https://www.census.gov/programs-surveys/acs/microdata.html) y [Current Population Survey](https://www.census.gov/programs-surveys/cps/data.html): renta, empleo, vivienda y estudios de personas y hogares de EE.UU.
+* [Consumer Expenditure Survey](https://www.bls.gov/cex/pumd.htm): gasto de los hogares de EE.UU. partida a partida, con sus ingresos.
+* [UK Data Service](https://ukdataservice.ac.uk/): encuestas británicas de hogares, empleo y empresas, con registro.
+* [ICPSR](https://www.icpsr.umich.edu/) y [openICPSR](https://www.openicpsr.org/openicpsr/): depósito de datos de investigación. El segundo guarda los datos de artículos de economía publicados.
+* [Biblioteca de microdatos del Banco Mundial](https://microdata.worldbank.org/): miles de encuestas de hogares y de empresas de países en desarrollo.
+* [PISA](https://www.oecd.org/en/about/programmes/pisa/pisa-data.html) y [PIAAC](https://www.oecd.org/en/about/programmes/piaac/piaac-data.html): resultados de alumnos y competencias de adultos, con su entorno familiar y laboral.
+* [Saber 11 del ICFES](https://www.icfes.gov.co/investigaciones/data-icfes/) (Colombia): resultados del examen de acceso a la universidad y contexto de cada estudiante.
+* La lista de [recursos de datos de la American Economic Association](https://www.aeaweb.org/about-aea/committees/economic-statistics/data-resources) enlaza muchas más fuentes.
+
+# Datos de empresa y de negocio
+
+Cada fila es un cliente, un pedido, un producto, un préstamo o una empresa.
+Sirven para preguntas de ventas, precios, clientes, crédito y riesgo.
+
+## Clientes, ventas y plataformas
+
+* [Inside Airbnb](https://insideairbnb.com/get-the-data/): anuncios, calendario y reseñas por ciudad, también de ciudades españolas.
+* [Yelp Open Dataset](https://business.yelp.com/data/resources/open-dataset/): negocios, reseñas y usuarios de varias ciudades. Es grande y viene en JSON.
+* [Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce): unos 100.000 pedidos de comercio electrónico de Brasil en varias tablas enlazadas (clientes, productos, pagos, envíos, reseñas).
+* [dunnhumby](https://www.dunnhumby.com/source-files/): cestas de la compra de hogares, con precios, promociones y campañas de una cadena de supermercados.
+* [Abandono de clientes de una operadora](https://www.kaggle.com/datasets/blastchar/telco-customer-churn): servicios contratados, factura y si el cliente se dio de baja. Es pequeño y está muy analizado.
+* [Viajes de Capital Bikeshare](https://s3.amazonaws.com/capitalbikeshare-data/index.html) y [de los taxis de Nueva York](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page): millones de viajes con hora, origen y destino. Sirven para preguntas de demanda y de operaciones.
+* [Ventas de inmuebles de Nueva York](https://www.nyc.gov/site/finance/property/property-rolling-sales-data.page): precio, tipo de edificio, superficie y barrio de cada venta.
+
+## Crédito
+
+* [Home Credit](https://www.kaggle.com/c/home-credit-default-risk): solicitudes de préstamo con el historial del cliente en varias tablas y si hubo impago.
+* [Give Me Some Credit](https://www.kaggle.com/datasets/brycecf/give-me-some-credit-dataset): situación financiera de 250.000 prestatarios y si impagaron en dos años.
+* [Banco checo (Berka)](https://relational.fel.cvut.cz/dataset/Financial): cuentas, clientes, transacciones y préstamos de un banco en ocho tablas enlazadas.
+
+## Empresas y sus cuentas
+
+* [Estados financieros de la SEC](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets): cuentas trimestrales y anuales de las cotizadas de EE.UU., de descarga libre.
+* [Cuentas de Companies House](https://download.companieshouse.gov.uk/en_accountsdata.html): cuentas depositadas por empresas británicas, incluidas las no cotizadas.
+* [Enterprise Surveys del Banco Mundial](https://www.enterprisesurveys.org/): ventas, empleo, financiación y obstáculos de empresas de muchos países, con registro.
+* SABI (empresas españolas) y Orbis (de todo el mundo) son bases de pago con balances de millones de empresas. Si os interesan, buscad vosotros si la Biblioteca da acceso en su [buscador de bases de datos](https://biblioteca.ua.es/es/encuentra-informacion/recursos-e/recursos-e-libros-electronicos-revistas-electronicas-y-bases-de-datos.html).
+
+## Repositorios
+
+* [Kaggle](https://www.kaggle.com/datasets), el [repositorio de la UCI](https://archive.ics.uci.edu/datasets) y [OpenML](https://www.openml.org/) tienen conjuntos de datos ya preparados. Mirad de dónde sale cada uno, porque algunos son inventados.
+* [Datos del libro de Békés y Kézdi](https://gabors-data-analysis.com/datasets/): hoteles, Airbnb, empresas y salarios, pensados para análisis económico.
+* [TidyTuesday](https://github.com/rfordatascience/tidytuesday): un conjunto de datos nuevo cada semana, de temas muy variados.
+
+# Datos abiertos de administraciones y organismos
+
+Muchos de estos datos son tablas ya agregadas (por país, provincia, municipio o mes).
+Sirven si la unidad agregada da filas suficientes, como los municipios o las secciones censales.
+
+* [INE](https://www.ine.es/): además de los microdatos, tablas por municipio, provincia y sector, y [estadísticas experimentales](https://www.ine.es/experimental/) como la renta por sección censal.
+* [datos.gob.es](https://datos.gob.es/es/catalogo): catálogo de los datos abiertos de las administraciones españolas.
+* Portales de [Madrid](https://datos.madrid.es/), [Barcelona](https://opendata-ajuntament.barcelona.cat/) y la [Generalitat Valenciana](https://dadesobertes.gva.es/): registros de servicios públicos, como accidentes, multas, contratos o consumo eléctrico por zona.
+* [Paro registrado y contratos por municipio (SEPE)](https://www.sepe.es/HomeSepe/que-es-el-sepe/estadisticas/datos-estadisticos/municipios.html): una fila por municipio y mes.
+* [Red Eléctrica](https://www.ree.es/es/datos/apidatos): demanda, generación y precios de la electricidad, por horas.
+* [Estadísticas del Banco de España](https://www.bde.es/wbe/es/estadisticas/): series financieras y agregados de las cuentas de las empresas por sector y tamaño.
+* [Eurostat](https://ec.europa.eu/eurostat/data/database) y [data.europa.eu](https://data.europa.eu/): estadísticas comparables de países y regiones europeos.
+* [Banco Mundial](https://databank.worldbank.org/source/world-development-indicators), [OCDE](https://data-explorer.oecd.org/), [FRED](https://fred.stlouisfed.org/) y [Our World in Data](https://ourworldindata.org/): indicadores por país y año, y series macroeconómicas.
+* [Datos abiertos de Chicago](https://data.cityofchicago.org/) y [de Nueva York](https://opendata.cityofnewyork.us/): registros individuales de delitos, licencias, inspecciones o llamadas de servicio.
+* [Compraventas de vivienda de Inglaterra y Gales](https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads) y [de Francia](https://www.data.gouv.fr/datasets/demandes-de-valeurs-foncieres): precio, fecha y dirección de cada venta registrada.
+* [Datos abiertos de Colombia](https://www.datos.gov.co/): registros de educación, salud y contratación pública.
+
+# Paquetes de R con datos
+
+Los datos se cargan con `data()` tras instalar el paquete.
+Muchos son de manual: tienen pocas filas, vienen ya limpios y su análisis está en el libro.
+El [índice Rdatasets](https://vincentarelbundock.github.io/Rdatasets/articles/data.html) da las filas y columnas de cada conjunto de datos, así que miradlo antes de elegir.
+
+## Datos de libros de texto
+
+* [`wooldridge`](https://cran.r-project.org/package=wooldridge), [`AER`](https://cran.r-project.org/package=AER) y [`Ecdat`](https://cran.r-project.org/package=Ecdat): los ejemplos de los manuales de econometría (salarios, consumo, empresas). La mayoría tiene cientos o pocos miles de filas.
+* [`causaldata`](https://cran.r-project.org/package=causaldata): datos de artículos de economía usados en libros de efectos causales.
+* [`ISLR2`](https://cran.r-project.org/package=ISLR2): los datos del libro de aprendizaje estadístico (crédito, salarios, ventas).
+* [`modeldata`](https://cran.r-project.org/package=modeldata) y [`AmesHousing`](https://cran.r-project.org/package=AmesHousing): los ejemplos de `tidymodels`, entre ellos las viviendas de Ames y varios de clientes y préstamos.
+* [`hdm`](https://cran.r-project.org/package=hdm): datos de crecimiento de países, con menos de cien filas, y otros de artículos de economía.
+* [`openintro`](https://cran.r-project.org/package=openintro), [`moderndive`](https://cran.r-project.org/package=moderndive) y [`fivethirtyeight`](https://cran.r-project.org/package=fivethirtyeight): datos de cursos de introducción y de reportajes, de temas muy variados.
+* [`gapminder`](https://cran.r-project.org/package=gapminder) y [`pwt10`](https://cran.r-project.org/package=pwt10): renta, población y otras magnitudes por país y año. Un solo país da muy pocas filas.
+* [`nycflights13`](https://cran.r-project.org/package=nycflights13): los vuelos que salieron de Nueva York en 2013, con tablas de aviones, aeropuertos y tiempo. Es grande y está muy usado en tutoriales.
+* [`completejourney`](https://cran.r-project.org/package=completejourney): las cestas de la compra de dunnhumby, listas para usar.
+
+## Paquetes que descargan datos de una fuente
+
+* [`eurostat`](https://cran.r-project.org/package=eurostat), [`WDI`](https://cran.r-project.org/package=WDI), [`OECD`](https://cran.r-project.org/package=OECD), [`fredr`](https://cran.r-project.org/package=fredr) y [`rdbnomics`](https://cran.r-project.org/package=rdbnomics): tablas de Eurostat, el Banco Mundial, la OCDE, FRED y DBnomics. Son agregados por país, región y periodo.
+* [`ineapir`](https://github.com/es-ine/ineapir): tablas del INE desde R.
+* [`ipumsr`](https://cran.r-project.org/package=ipumsr): lee los extractos de microdatos pedidos en IPUMS.
+* [`tidycensus`](https://cran.r-project.org/package=tidycensus): datos del censo de EE.UU. y de la *American Community Survey* por área geográfica, con una clave gratuita.
+* [`tidyquant`](https://cran.r-project.org/package=tidyquant): precios de acciones y series financieras. Una sola acción es una serie temporal, con las pocas filas de siempre.
+* [`mapSpain`](https://cran.r-project.org/package=mapSpain) y [`spanishoddata`](https://cran.r-project.org/package=spanishoddata): mapas de España y movilidad diaria entre zonas, para unir a otros datos.
+
+<!-- INTERNO (9-dic-2026). Enlaces comprobados con curl el 8-dic-2026.
+Bloquean la comprobación automática (403, 429 o sin respuesta) y hay que abrirlos en el navegador antes de publicar:
+bls.gov/cex/pumd.htm, oecd.org (PISA y PIAAC), sec.gov (financial statement data sets), eurofound.europa.eu (EWCS), fred.stlouisfed.org.
+ine.es responde 200 con curl -k (cadena de certificados incompleta para curl).
+Sin confirmar: que los datos de quiebra de otros cursos fueran los de UCI 572.
+-->

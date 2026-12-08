@@ -1,0 +1,35 @@
+---
+title: "Proyecto final: dos ejemplos de propuesta"
+lang: es
+strip-comments: true
+---
+
+Cada ejemplo se lee con las [cuatro preguntas de la propuesta](ProyectoPropuesta.html) delante.
+
+
+# Una propuesta no aceptable
+
+> «Quiero analizar qué factores influyen en la popularidad de una canción y construir un modelo que la prediga.
+> Usaré unos datos de Kaggle con miles de canciones y variables como "danceability", "energy" o "tempo".
+> Limpiaré los datos, haré un análisis exploratorio y compararé una regresión logística, por su
+> interpretabilidad, con un árbol de decisión, que capta relaciones no lineales. Los resultados permitirán
+> tomar decisiones basadas en datos y optimizar los recursos de marketing.»
+
+* Falta la pregunta. «Analizar qué factores influyen» y «predecir» dicen lo que se hará, y son dos objetivos distintos.
+* Nadie decide nada. «Tomar decisiones basadas en datos» vale para cualquier proyecto.
+* De los datos solo se sabe que están en Kaggle.
+  - ¿Cómo se mide "danceability" y quién la calcula? ¿Se conoce antes de publicar la canción?
+* La limpieza y el exploratorio se anuncian sin decir qué hay que limpiar ni qué se espera ver.
+* De los modelos se dan propiedades generales, y la interpretabilidad sobra si se quiere predecir.
+* Con una pregunta, lo demás tendría respuesta.
+  - Una posible es «¿qué canciones recién recibidas debe promocionar una plataforma?».
+
+# Una propuesta aceptable
+
+Son las cuatro respuestas del formulario, con su número y su título.
+
+1. **La pregunta.** ¿A qué clientes debe llamar un banco para ofrecerles un depósito a plazo? Quiero predecir qué clientes contratarán si se les llama.
+2. **Quién decide y qué hace distinto.** El responsable de la campaña llama solo a quienes superan un umbral de probabilidad de contratar, elegido por el beneficio neto con un coste por llamada y un margen por depósito supuestos.
+3. **Los datos.** bank-full.csv, de la UCI: https://archive.ics.uci.edu/dataset/222/bank+marketing. Cada fila es un cliente llamado en la campaña, que es la fila que necesito, con `y` (contrató o no), su perfil, sus finanzas y su historial de campañas. `pdays` vale -1 si nunca se le contactó, y lo paso a un indicador. Falta qué pasa sin llamar, el coste y el margen. La duración de la llamada se conoce al colgar y queda fuera.
+4. **Los modelos.** La logística es la referencia (la respuesta es sí o no) y basta si perfil e historial suman efectos. En el exploratorio miraré si contratar cambia con el historial según el perfil. LASSO, con esas interacciones, por si importan pocas. Random forest y boosting, por si el historial pesa distinto según el perfil; un árbol solo varía mucho. De vecinos espero poco, con tantas categorías.
+
