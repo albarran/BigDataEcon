@@ -140,6 +140,11 @@ Semana 1 al final). Actualiza también las fechas de cada semana.
 
 -->
 
+## Semana 15
+(14-Dic. a 18-Dic.)
+
+  * **[Resumen para la prueba de los temas 5 a 9](docs/Resumen-prueba-temas-5-a-9.pdf)** (PDF): la prueba es el **lunes 14 de diciembre**.
+
 ## Semana 14
 (7-Dic. a 11-Dic.)
 

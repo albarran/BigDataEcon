@@ -6,6 +6,9 @@ execute:
   #resources: data
   resources:
     - "docs/*.R"
+    - "docs/*.pdf"
+    - "docs/*.pdf"
+    - "docs/*.pdf"
     - "data/*.*"
 
 website:
